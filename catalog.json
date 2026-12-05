@@ -1,0 +1,6 @@
+{
+  "category": "clocks",
+  "short_description": "A minimal alarm clock: three alarms on the wheel, tap any key to snooze, hold to switch off",
+  "description": "Five More is an alarm clock with no menus. The front display is a big clock with the next alarm beside it; turn the wheel and you are at one of three alarms. Start switches an alarm on or off, OK sets it: the hour, the minute, the days (daily, Monday to Friday, Saturday and Sunday, or once) and one of four tones, each previewed as you pass it. Just switched on, an alarm shows how long until it rings, so a wrong AM or PM shows at once. When it rings, it starts soft and gets louder for three minutes. Half asleep, every mistake ends in it ringing again: any key, even the wheel or Back, snoozes it, and only holding Start or OK for about a second switches it off and brings up the sun. While it snoozes, the wheel makes that one snooze longer or shorter, from 1 to 60 minutes. Unanswered, it snoozes itself, and gives up after the third time. At night the clock is thin and red, and any key lights it up for ten seconds. Five colour themes: Classic amber, Ice, Mint, Rose and Grape. The back display lists the three alarms and says which key does what. The app rings only while it is open, so leave it open overnight: Back asks before it closes with an alarm on.",
+  "changelog": "First release."
+}

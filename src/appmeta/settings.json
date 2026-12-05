@@ -1,0 +1,106 @@
+{
+  "format_version": 1,
+  "version": 2,
+  "fields": {
+    "clock24": {
+      "type": "boolean",
+      "label": "24-hour clock",
+      "default": true
+    },
+    "snooze": {
+      "type": "enum",
+      "label": "Snooze",
+      "description": "How long a snooze lasts. While it runs, the wheel makes that one snooze longer or shorter.",
+      "default": "5",
+      "options": [
+        {
+          "value": "3",
+          "label": "3 minutes"
+        },
+        {
+          "value": "5",
+          "label": "5 minutes"
+        },
+        {
+          "value": "9",
+          "label": "9 minutes"
+        },
+        {
+          "value": "10",
+          "label": "10 minutes"
+        },
+        {
+          "value": "15",
+          "label": "15 minutes"
+        }
+      ]
+    },
+    "night": {
+      "type": "enum",
+      "label": "Dim the clock at night",
+      "description": "At night the clock is thin and red. Any key lights it up for ten seconds.",
+      "default": "22-7",
+      "options": [
+        {
+          "value": "22-7",
+          "label": "22:00 to 07:00"
+        },
+        {
+          "value": "20-8",
+          "label": "20:00 to 08:00"
+        },
+        {
+          "value": "always",
+          "label": "Always"
+        },
+        {
+          "value": "never",
+          "label": "Never"
+        }
+      ]
+    },
+    "theme": {
+      "type": "enum",
+      "label": "Color theme",
+      "description": "The colors of the clock by day. At night it is red in every theme.",
+      "default": "classic",
+      "options": [
+        {
+          "value": "classic",
+          "label": "Classic (amber)"
+        },
+        {
+          "value": "ice",
+          "label": "Ice (cyan)"
+        },
+        {
+          "value": "mint",
+          "label": "Mint (green)"
+        },
+        {
+          "value": "rose",
+          "label": "Rose (pink)"
+        },
+        {
+          "value": "grape",
+          "label": "Grape (violet)"
+        }
+      ]
+    },
+    "min_step": {
+      "type": "enum",
+      "label": "Minutes are set in steps of",
+      "default": "5",
+      "options": [
+        {
+          "value": "5",
+          "label": "5 minutes"
+        },
+        {
+          "value": "1",
+          "label": "1 minute"
+        }
+      ]
+    }
+  }
+}

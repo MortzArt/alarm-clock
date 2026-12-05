@@ -1,0 +1,1007 @@
+{
+ "anim": "animations/alarm.anim",
+ "fps": 25,
+ "frame_ms": 40,
+ "sections": [
+  {
+   "name": "ring",
+   "first": 0,
+   "last": 49,
+   "frames": 50,
+   "ms": 2000,
+   "loop": true,
+   "bytes": 1126,
+   "shows": "an alarm rings, stages 1 and 2: the bell swings four times and hangs still; the line under the time glows with it"
+  },
+  {
+   "name": "ring_loud",
+   "first": 50,
+   "last": 74,
+   "frames": 25,
+   "ms": 1000,
+   "loop": true,
+   "bytes": 1823,
+   "shows": "stages 3 and 4: the bell shakes hard, arcs on both sides, a comet runs along the line"
+  },
+  {
+   "name": "snooze",
+   "first": 75,
+   "last": 149,
+   "frames": 75,
+   "ms": 3000,
+   "loop": true,
+   "bytes": 577,
+   "shows": "snoozing: a Z, a second, a third, one a second"
+  },
+  {
+   "name": "hold",
+   "first": 150,
+   "last": 169,
+   "frames": 20,
+   "ms": 800,
+   "loop": false,
+   "bytes": 460,
+   "shows": "a button is held: the bell goes dark, a bar fills under the time in 480 ms and turns gold"
+  },
+  {
+   "name": "done",
+   "first": 170,
+   "last": 229,
+   "frames": 60,
+   "ms": 2400,
+   "loop": false,
+   "bytes": 904,
+   "shows": "the alarm is off: the bar runs into the side column and the sun comes up; the last frame stays"
+  }
+ ],
+ "element_ids": {
+  "animation": "an_<section>",
+  "digits": [
+   "d0",
+   "d1",
+   "d2",
+   "d3"
+  ],
+  "colon": "col",
+  "cursor": "cur",
+  "bell": "bell",
+  "index": "ix",
+  "am_pm": "ap",
+  "side_line": "nx",
+  "caption": "cap",
+  "value": "val",
+  "minutes_word": "min",
+  "countdown": "cd"
+ },
+ "front": {
+  "digit": {
+   "w": 9,
+   "h": 13,
+   "y": 1,
+   "cell_x": [
+    0,
+    11,
+    26,
+    37
+   ],
+   "path": "images/d<set><digit>.png"
+  },
+  "colon": {
+   "x": 22,
+   "y": 1,
+   "path": "images/c<set>.png",
+   "sets": [
+    "w",
+    "a",
+    "d",
+    "n"
+   ]
+  },
+  "sets": {
+   "w": {
+    "color": "#FFF1D6FF",
+    "use": "the time by day, and while an alarm rings, snoozes or is switched off"
+   },
+   "a": {
+    "color": "#FFB000FF",
+    "use": "an alarm that is on; the field being set"
+   },
+   "d": {
+    "color": "#8C7C6CFF",
+    "use": "an alarm that is off; the field not being set"
+   },
+   "s": {
+    "color": "#6EA8FFFF",
+    "use": "the minutes of a snooze"
+   },
+   "n": {
+    "color": "#D02000FF",
+    "use": "the time at night: thin strokes, red only"
+   }
+  },
+  "cursor": {
+   "y": 15,
+   "h": 1,
+   "hour": [
+    0,
+    20
+   ],
+   "min": [
+    26,
+    20
+   ],
+   "color": "#FFFFFFFF"
+  },
+  "side": {
+   "x": 48,
+   "w": 24,
+   "line1_y": -1,
+   "line2_y": 7,
+   "bell": [
+    48,
+    0
+   ],
+   "night_bell": [
+    49,
+    1
+   ],
+   "index_x": 57,
+   "am_pm_x": 72
+  },
+  "choice": {
+   "caption_y": -2,
+   "value_y": 5,
+   "bell": [
+    60,
+    0
+   ],
+   "index_x": 69
+  },
+  "armed": {
+   "caption": "RINGS IN",
+   "caption_y": -1,
+   "value_y": 5,
+   "bell": [
+    60,
+    0
+   ],
+   "index_x": 69,
+   "examples": {
+    "1": "1 MIN",
+    "45": "45 MIN",
+    "60": "1 HOUR",
+    "180": "3 HOURS",
+    "332": "5H 32M",
+    "1440": "1 DAY",
+    "2280": "1D 14H",
+    "2880": "2 DAYS"
+   }
+  },
+  "snooze": {
+   "min_x": 23,
+   "min_y": 5,
+   "countdown": [
+    48,
+    7
+   ]
+  },
+  "leave": {
+   "lines": [
+    "CLOSE?",
+    "ALARMS WON'T RING"
+   ],
+   "fonts": [
+    "bold",
+    "small"
+   ],
+   "y": [
+    -2,
+    7
+   ],
+   "bell": [
+    65,
+    0
+   ]
+  }
+ },
+ "back": {
+  "free_w": 137,
+  "picture": [
+   0,
+   0
+  ],
+  "text_x": 40,
+  "right_x": 137,
+  "legend_y": [
+   48,
+   59,
+   70
+  ],
+  "row_y": [
+   14,
+   25,
+   36
+  ],
+  "col_x": [
+   0,
+   12,
+   56
+  ],
+  "colors": {
+   "bright": "#FFFFFFFF",
+   "plain": "#AAAAAAFF",
+   "quiet": "#777777FF"
+  }
+ },
+ "colors": {
+  "white": "#FFF1D6FF",
+  "amber": "#FFB000FF",
+  "dim": "#8C7C6CFF",
+  "night": "#D02000FF",
+  "blue": "#6EA8FFFF",
+  "cursor": "#FFFFFFFF"
+ },
+ "led": {
+  "ring": "#FFB000FF",
+  "snooze": "#3060FFFF",
+  "done": "#FFD23FFF",
+  "armed": "#00FF60FF"
+ },
+ "themes": {
+  "default": "classic",
+  "setting": "theme",
+  "roles": {
+   "time": "the time by day and while an alarm rings, snoozes or is switched off (digit set w); ALARMS WON'T RING under CLOSE?",
+   "accent": "an alarm: its digits (set a), its bell, its number, the next alarm on the clock, a value being chosen, how long until it rings, CLOSE?; in the animation the bell and the line under the time",
+   "snooze": "snooze: its minutes (set s), MIN, the countdown, the newest Z",
+   "dim": "off, not being set, captions such as DAYS and RINGS IN (set d, the hollow bell): the same in every theme",
+   "night": "the night clock (set n, its bell, its texts): the same in every theme",
+   "cursor": "the line under the field being set; the bar that fills while a button is held",
+   "shine": "animation: the bell's shine and clapper, the gentle sound arcs, the comet of the loud line (also the small bell's shine)",
+   "loud": "animation: the bell of the loud stages",
+   "loud_shine": "animation: the loud bell's shine and clapper",
+   "hot": "animation: the sound arcs of the loud stages",
+   "low": "animation, low: the line between two rings, the silenced bell while a button is held",
+   "snooze_low": "animation, low: the Zs already up",
+   "sun": "animation: the sun, and the full bar of a hold",
+   "sun_core": "animation: the heart of the sun",
+   "ray": "animation: the sun's rays"
+  },
+  "same_in_every_theme": [
+   "dim",
+   "night"
+  ],
+  "older_names": {
+   "white": "time",
+   "amber": "accent",
+   "blue": "snooze"
+  },
+  "picture_path": "images/<prefix><name>",
+  "themed_pictures": [
+   "dw0.png",
+   "dw1.png",
+   "dw2.png",
+   "dw3.png",
+   "dw4.png",
+   "dw5.png",
+   "dw6.png",
+   "dw7.png",
+   "dw8.png",
+   "dw9.png",
+   "da0.png",
+   "da1.png",
+   "da2.png",
+   "da3.png",
+   "da4.png",
+   "da5.png",
+   "da6.png",
+   "da7.png",
+   "da8.png",
+   "da9.png",
+   "ds0.png",
+   "ds1.png",
+   "ds2.png",
+   "ds3.png",
+   "ds4.png",
+   "ds5.png",
+   "ds6.png",
+   "ds7.png",
+   "ds8.png",
+   "ds9.png",
+   "cw.png",
+   "ca.png",
+   "bell_on.png"
+  ],
+  "shared_pictures": [
+   "dd0.png",
+   "dd1.png",
+   "dd2.png",
+   "dd3.png",
+   "dd4.png",
+   "dd5.png",
+   "dd6.png",
+   "dd7.png",
+   "dd8.png",
+   "dd9.png",
+   "dn0.png",
+   "dn1.png",
+   "dn2.png",
+   "dn3.png",
+   "dn4.png",
+   "dn5.png",
+   "dn6.png",
+   "dn7.png",
+   "dn8.png",
+   "dn9.png",
+   "cd.png",
+   "cn.png",
+   "bell_off.png",
+   "bell_n.png"
+  ],
+  "list": [
+   {
+    "key": "classic",
+    "label": "Classic (amber)",
+    "look": "a warm white clock, amber alarms, a blue snooze, a golden sun: the palette the clock was drawn in",
+    "prefix": "",
+    "anim": "animations/alarm.anim",
+    "anim_bytes": 5036,
+    "colors": {
+     "time": "#FFF1D6FF",
+     "accent": "#FFB000FF",
+     "snooze": "#6EA8FFFF",
+     "dim": "#8C7C6CFF",
+     "night": "#D02000FF",
+     "cursor": "#FFFFFFFF"
+    },
+    "led": {
+     "ring": "#FFB000FF",
+     "snooze": "#3060FFFF",
+     "done": "#FFD23FFF",
+     "armed": "#00FF60FF"
+    },
+    "anim_colors": {
+     "accent": "#FFB000FF",
+     "shine": "#FFE27AFF",
+     "loud": "#FFD23FFF",
+     "loud_shine": "#FFF0A8FF",
+     "hot": "#FF5A1EFF",
+     "cursor": "#FFFFFFFF",
+     "snooze": "#6EA8FFFF",
+     "snooze_low": "#3D62B8FF",
+     "low": "#8A4A00FF",
+     "sun": "#FFD23FFF",
+     "sun_core": "#FFF0A8FF",
+     "ray": "#FFE27AFF"
+    }
+   },
+   {
+    "key": "ice",
+    "label": "Ice (cyan)",
+    "look": "a winter morning: a cool white clock, cyan alarms, a lavender snooze, a pale sun with icy rays",
+    "prefix": "ice_",
+    "anim": "animations/alarm_ice.anim",
+    "anim_bytes": 5036,
+    "colors": {
+     "time": "#E4F3FFFF",
+     "accent": "#35D0FFFF",
+     "snooze": "#A98BFFFF",
+     "dim": "#8C7C6CFF",
+     "night": "#D02000FF",
+     "cursor": "#FFFFFFFF"
+    },
+    "led": {
+     "ring": "#35D0FFFF",
+     "snooze": "#A98BFFFF",
+     "done": "#FFF3B0FF",
+     "armed": "#00FF60FF"
+    },
+    "anim_colors": {
+     "accent": "#35D0FFFF",
+     "shine": "#C4F2FFFF",
+     "loud": "#A8ECFFFF",
+     "loud_shine": "#FFFFFFFF",
+     "hot": "#4D8CFFFF",
+     "cursor": "#FFFFFFFF",
+     "snooze": "#A98BFFFF",
+     "snooze_low": "#5F4AB8FF",
+     "low": "#1C6A8AFF",
+     "sun": "#FFF3B0FF",
+     "sun_core": "#FFFFFFFF",
+     "ray": "#C4F2FFFF"
+    }
+   },
+   {
+    "key": "mint",
+    "label": "Mint (green)",
+    "look": "fresh: a greenish white clock, mint green alarms, a sky blue snooze, lime arcs when it gets loud",
+    "prefix": "mint_",
+    "anim": "animations/alarm_mint.anim",
+    "anim_bytes": 5036,
+    "colors": {
+     "time": "#EAFFE6FF",
+     "accent": "#4DFF88FF",
+     "snooze": "#6EC6FFFF",
+     "dim": "#8C7C6CFF",
+     "night": "#D02000FF",
+     "cursor": "#FFFFFFFF"
+    },
+    "led": {
+     "ring": "#4DFF88FF",
+     "snooze": "#6EC6FFFF",
+     "done": "#FFE27AFF",
+     "armed": "#00FF60FF"
+    },
+    "anim_colors": {
+     "accent": "#4DFF88FF",
+     "shine": "#C8FFD8FF",
+     "loud": "#A6FFC0FF",
+     "loud_shine": "#FFFFFFFF",
+     "hot": "#E6FF3DFF",
+     "cursor": "#FFFFFFFF",
+     "snooze": "#6EC6FFFF",
+     "snooze_low": "#3D6EB8FF",
+     "low": "#1E8A46FF",
+     "sun": "#FFE27AFF",
+     "sun_core": "#FFF8D0FF",
+     "ray": "#C8FFD8FF"
+    }
+   },
+   {
+    "key": "rose",
+    "label": "Rose (pink)",
+    "look": "soft: a rosy white clock, pink alarms, a lavender snooze, a peach sun",
+    "prefix": "rose_",
+    "anim": "animations/alarm_rose.anim",
+    "anim_bytes": 5036,
+    "colors": {
+     "time": "#FFEDEAFF",
+     "accent": "#FF5FA2FF",
+     "snooze": "#A98BFFFF",
+     "dim": "#8C7C6CFF",
+     "night": "#D02000FF",
+     "cursor": "#FFFFFFFF"
+    },
+    "led": {
+     "ring": "#FF5FA2FF",
+     "snooze": "#A98BFFFF",
+     "done": "#FFC46BFF",
+     "armed": "#00FF60FF"
+    },
+    "anim_colors": {
+     "accent": "#FF5FA2FF",
+     "shine": "#FFC4DCFF",
+     "loud": "#FF9AC4FF",
+     "loud_shine": "#FFE4EEFF",
+     "hot": "#FF3D5AFF",
+     "cursor": "#FFFFFFFF",
+     "snooze": "#A98BFFFF",
+     "snooze_low": "#5F4AB8FF",
+     "low": "#8A2E54FF",
+     "sun": "#FFC46BFF",
+     "sun_core": "#FFF0D0FF",
+     "ray": "#FFC4DCFF"
+    }
+   },
+   {
+    "key": "grape",
+    "label": "Grape (violet)",
+    "look": "dusk: a lavender white clock, violet alarms, a teal snooze, magenta arcs, a golden sun with lilac rays",
+    "prefix": "grape_",
+    "anim": "animations/alarm_grape.anim",
+    "anim_bytes": 5036,
+    "colors": {
+     "time": "#F0E6FFFF",
+     "accent": "#B56BFFFF",
+     "snooze": "#3DE0C8FF",
+     "dim": "#8C7C6CFF",
+     "night": "#D02000FF",
+     "cursor": "#FFFFFFFF"
+    },
+    "led": {
+     "ring": "#B56BFFFF",
+     "snooze": "#3DE0C8FF",
+     "done": "#FFD86BFF",
+     "armed": "#00FF60FF"
+    },
+    "anim_colors": {
+     "accent": "#B56BFFFF",
+     "shine": "#E0C8FFFF",
+     "loud": "#D4A6FFFF",
+     "loud_shine": "#FFFFFFFF",
+     "hot": "#FF4FD8FF",
+     "cursor": "#FFFFFFFF",
+     "snooze": "#3DE0C8FF",
+     "snooze_low": "#2EB8A4FF",
+     "low": "#5A2E8AFF",
+     "sun": "#FFD86BFF",
+     "sun_core": "#FFF6D8FF",
+     "ray": "#E0C8FFFF"
+    }
+   }
+  ]
+ },
+ "alarms": {
+  "count": 3,
+  "fields": [
+   "hour",
+   "min",
+   "days",
+   "sound"
+  ],
+  "defaults": [
+   [
+    7,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    9,
+    0,
+    2,
+    1,
+    0
+   ],
+   [
+    13,
+    0,
+    3,
+    2,
+    0
+   ]
+  ],
+  "days": [
+   {
+    "key": "daily",
+    "value": "DAILY",
+    "card": "DAILY",
+    "rings": "every day",
+    "weekdays": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   {
+    "key": "weekdays",
+    "value": "MON-FRI",
+    "card": "MO-FR",
+    "rings": "Monday to Friday",
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "key": "weekend",
+    "value": "SAT-SUN",
+    "card": "SA-SU",
+    "rings": "Saturday and Sunday",
+    "weekdays": [
+     0,
+     6
+    ]
+   },
+   {
+    "key": "once",
+    "value": "ONCE",
+    "card": "ONCE",
+    "rings": "the next time that time comes, then the alarm switches itself off",
+    "weekdays": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   }
+  ]
+ },
+ "greetings": [
+  {
+   "from": 4,
+   "words": "GOOD MORNING"
+  },
+  {
+   "from": 12,
+   "words": "GOOD AFTERNOON"
+  },
+  {
+   "from": 18,
+   "words": "GOOD EVENING"
+  }
+ ],
+ "ring": {
+  "stages": [
+   {
+    "from_s": 0,
+    "level": "soft",
+    "every_ms": 4000,
+    "section": "ring"
+   },
+   {
+    "from_s": 20,
+    "level": "soft",
+    "every_ms": 2000,
+    "section": "ring"
+   },
+   {
+    "from_s": 40,
+    "level": "loud",
+    "every_ms": 2000,
+    "section": "ring_loud"
+   },
+   {
+    "from_s": 80,
+    "level": "loud",
+    "every_ms": 1000,
+    "section": "ring_loud"
+   }
+  ],
+  "ring_s": 180,
+  "rounds": 3
+ },
+ "snooze": {
+  "steps_min": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   15,
+   20,
+   25,
+   30,
+   35,
+   40,
+   45,
+   50,
+   55,
+   60
+  ],
+  "default_min": 5,
+  "max_s": 3599
+ },
+ "night": [
+  {
+   "value": "22-7",
+   "label": "22:00 to 07:00",
+   "from": 22,
+   "to": 7
+  },
+  {
+   "value": "20-8",
+   "label": "20:00 to 08:00",
+   "from": 20,
+   "to": 8
+  },
+  {
+   "value": "always",
+   "label": "Always",
+   "from": 0,
+   "to": 24
+  },
+  {
+   "value": "never",
+   "label": "Never",
+   "from": 0,
+   "to": 0
+  }
+ ],
+ "timing": {
+  "tick_ms": 1000,
+  "late_ms": 300000,
+  "card_idle_ms": 10000,
+  "edit_idle_ms": 20000,
+  "awake_ms": 10000,
+  "leave_ms": 4000,
+  "done_ms": 3000,
+  "armed_ms": 3000,
+  "snooze_view_ms": 3000,
+  "save_after_ms": 1000,
+  "preview_after_ms": 350,
+  "wheel_burst_ms": 600,
+  "wheel_after_ok_ms": 200,
+  "start_guard_ms": 500,
+  "press_timeout_ms": 1500,
+  "stop_repeats": 4,
+  "led_every_ms": 6000,
+  "audio_guard_ms": 60
+ },
+ "tones": [
+  {
+   "key": "chime",
+   "label": "CHIME",
+   "soft": "sounds/chime_soft.snd",
+   "loud": "sounds/chime_loud.snd",
+   "soft_ms": 750,
+   "loud_ms": 750
+  },
+  {
+   "key": "birds",
+   "label": "BIRDS",
+   "soft": "sounds/birds_soft.snd",
+   "loud": "sounds/birds_loud.snd",
+   "soft_ms": 650,
+   "loud_ms": 750
+  },
+  {
+   "key": "beeps",
+   "label": "BEEPS",
+   "soft": "sounds/beeps_soft.snd",
+   "loud": "sounds/beeps_loud.snd",
+   "soft_ms": 560,
+   "loud_ms": 560
+  },
+  {
+   "key": "rise",
+   "label": "RISE",
+   "soft": "sounds/rise_soft.snd",
+   "loud": "sounds/rise_loud.snd",
+   "soft_ms": 750,
+   "loud_ms": 750
+  }
+ ],
+ "sounds": {
+  "chime_soft": {
+   "file": "sounds/chime_soft.snd",
+   "ms": 750
+  },
+  "chime_loud": {
+   "file": "sounds/chime_loud.snd",
+   "ms": 750
+  },
+  "birds_soft": {
+   "file": "sounds/birds_soft.snd",
+   "ms": 650
+  },
+  "birds_loud": {
+   "file": "sounds/birds_loud.snd",
+   "ms": 750
+  },
+  "beeps_soft": {
+   "file": "sounds/beeps_soft.snd",
+   "ms": 560
+  },
+  "beeps_loud": {
+   "file": "sounds/beeps_loud.snd",
+   "ms": 560
+  },
+  "rise_soft": {
+   "file": "sounds/rise_soft.snd",
+   "ms": 750
+  },
+  "rise_loud": {
+   "file": "sounds/rise_loud.snd",
+   "ms": 750
+  },
+  "on": {
+   "file": "sounds/on.snd",
+   "ms": 160
+  },
+  "off": {
+   "file": "sounds/off.snd",
+   "ms": 160
+  },
+  "snooze": {
+   "file": "sounds/snooze.snd",
+   "ms": 250
+  },
+  "stop": {
+   "file": "sounds/stop.snd",
+   "ms": 500
+  }
+ },
+ "pictures": [
+  {
+   "file": "src/images/d<set><0-9>.png",
+   "size": "9x13 RGBA",
+   "what": "the clock's digits, 5 sets of ten (w, a, d, s, n); the sets w, a, s in the default theme's colors"
+  },
+  {
+   "file": "src/images/c<set>.png",
+   "size": "2x13 RGBA",
+   "what": "the colon of the sets w, a, d, n"
+  },
+  {
+   "file": "src/images/bell_on.png",
+   "size": "7x7 RGBA",
+   "what": "the bell beside the time: an alarm is on (the default theme's)"
+  },
+  {
+   "file": "src/images/<theme>_d<w, a or s><0-9>.png, <theme>_cw.png, <theme>_ca.png, <theme>_bell_on.png",
+   "size": "as above",
+   "what": "the same 33 pictures in the colors of each other theme (ice, mint, rose, grape): section 17"
+  },
+  {
+   "file": "src/images/bell_off.png",
+   "size": "7x7 RGBA",
+   "what": "the hollow bell: no alarm is on, or this alarm is off"
+  },
+  {
+   "file": "src/images/bell_n.png",
+   "size": "5x5 RGBA",
+   "what": "the bell of the night clock"
+  },
+  {
+   "file": "src/images/back_bell.png",
+   "size": "33x33 gray + alpha",
+   "what": "the bell, for an alarm's card, the edit and the ring"
+  },
+  {
+   "file": "src/images/back_zz.png",
+   "size": "36x14 gray + alpha",
+   "what": "the three Zs of a snooze"
+  },
+  {
+   "file": "src/images/back_sun.png",
+   "size": "39x39 gray + alpha",
+   "what": "the sun, when an alarm was switched off"
+  },
+  {
+   "file": "src/appmeta/icon_front_8x8.png",
+   "size": "8x8 RGBA",
+   "what": "the app's icon on the front display: the bell"
+  },
+  {
+   "file": "src/appmeta/icon_back_11x11.png",
+   "size": "11x11 gray + alpha",
+   "what": "the app's icon on the back display: the bell in white"
+  }
+ ],
+ "storage": {
+  "key": "alarm",
+  "example": {
+   "v": 1,
+   "a": [
+    [
+     7,
+     30,
+     1,
+     0,
+     1
+    ],
+    [
+     9,
+     0,
+     2,
+     1,
+     1
+    ],
+    [
+     13,
+     0,
+     3,
+     2,
+     0
+    ]
+   ],
+   "card": 0,
+   "sn": 1796542500,
+   "si": 0,
+   "sr": 1
+  }
+ },
+ "settings": {
+  "format_version": 1,
+  "version": 2,
+  "fields": {
+   "clock24": {
+    "type": "boolean",
+    "label": "24-hour clock",
+    "default": true
+   },
+   "snooze": {
+    "type": "enum",
+    "label": "Snooze",
+    "description": "How long a snooze lasts. While it runs, the wheel makes that one snooze longer or shorter.",
+    "default": "5",
+    "options": [
+     {
+      "value": "3",
+      "label": "3 minutes"
+     },
+     {
+      "value": "5",
+      "label": "5 minutes"
+     },
+     {
+      "value": "9",
+      "label": "9 minutes"
+     },
+     {
+      "value": "10",
+      "label": "10 minutes"
+     },
+     {
+      "value": "15",
+      "label": "15 minutes"
+     }
+    ]
+   },
+   "night": {
+    "type": "enum",
+    "label": "Dim the clock at night",
+    "description": "At night the clock is thin and red. Any key lights it up for ten seconds.",
+    "default": "22-7",
+    "options": [
+     {
+      "value": "22-7",
+      "label": "22:00 to 07:00"
+     },
+     {
+      "value": "20-8",
+      "label": "20:00 to 08:00"
+     },
+     {
+      "value": "always",
+      "label": "Always"
+     },
+     {
+      "value": "never",
+      "label": "Never"
+     }
+    ]
+   },
+   "theme": {
+    "type": "enum",
+    "label": "Color theme",
+    "description": "The colors of the clock by day. At night it is red in every theme.",
+    "default": "classic",
+    "options": [
+     {
+      "value": "classic",
+      "label": "Classic (amber)"
+     },
+     {
+      "value": "ice",
+      "label": "Ice (cyan)"
+     },
+     {
+      "value": "mint",
+      "label": "Mint (green)"
+     },
+     {
+      "value": "rose",
+      "label": "Rose (pink)"
+     },
+     {
+      "value": "grape",
+      "label": "Grape (violet)"
+     }
+    ]
+   },
+   "min_step": {
+    "type": "enum",
+    "label": "Minutes are set in steps of",
+    "default": "5",
+    "options": [
+     {
+      "value": "5",
+      "label": "5 minutes"
+     },
+     {
+      "value": "1",
+      "label": "1 minute"
+     }
+    ]
+   }
+  }
+ }
+}

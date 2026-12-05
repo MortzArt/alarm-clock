@@ -1,0 +1,161 @@
+{
+ "rate": 44100,
+ "format": "raw 16-bit little-endian mono PCM, no header",
+ "total_bytes": 581238,
+ "tones": [
+  {
+   "key": "chime",
+   "label": "CHIME",
+   "soft": "sounds/chime_soft.snd",
+   "loud": "sounds/chime_loud.snd",
+   "soft_ms": 750,
+   "loud_ms": 750
+  },
+  {
+   "key": "birds",
+   "label": "BIRDS",
+   "soft": "sounds/birds_soft.snd",
+   "loud": "sounds/birds_loud.snd",
+   "soft_ms": 650,
+   "loud_ms": 750
+  },
+  {
+   "key": "beeps",
+   "label": "BEEPS",
+   "soft": "sounds/beeps_soft.snd",
+   "loud": "sounds/beeps_loud.snd",
+   "soft_ms": 560,
+   "loud_ms": 560
+  },
+  {
+   "key": "rise",
+   "label": "RISE",
+   "soft": "sounds/rise_soft.snd",
+   "loud": "sounds/rise_loud.snd",
+   "soft_ms": 750,
+   "loud_ms": 750
+  }
+ ],
+ "sounds": [
+  {
+   "name": "chime_soft",
+   "file": "sounds/chime_soft.snd",
+   "ms": 750,
+   "bytes": 66150,
+   "peak": 0.25,
+   "kind": "alarm, soft",
+   "when": "the CHIME alarm in its first two stages, and its preview in the edit",
+   "character": "two bell notes, falling: ding, dong"
+  },
+  {
+   "name": "chime_loud",
+   "file": "sounds/chime_loud.snd",
+   "ms": 750,
+   "bytes": 66150,
+   "peak": 0.92,
+   "kind": "alarm, loud",
+   "when": "the CHIME alarm from its third stage on",
+   "character": "the same bell with its upper partials and a small second bell an octave up"
+  },
+  {
+   "name": "birds_soft",
+   "file": "sounds/birds_soft.snd",
+   "ms": 650,
+   "bytes": 57330,
+   "peak": 0.25,
+   "kind": "alarm, soft",
+   "when": "the BIRDS alarm in its first two stages, and its preview in the edit",
+   "character": "four chirps, each a quick upward whistle"
+  },
+  {
+   "name": "birds_loud",
+   "file": "sounds/birds_loud.snd",
+   "ms": 750,
+   "bytes": 66150,
+   "peak": 0.92,
+   "kind": "alarm, loud",
+   "when": "the BIRDS alarm from its third stage on",
+   "character": "six chirps, closer together, with an overtone, the last one falling"
+  },
+  {
+   "name": "beeps_soft",
+   "file": "sounds/beeps_soft.snd",
+   "ms": 560,
+   "bytes": 49392,
+   "peak": 0.25,
+   "kind": "alarm, soft",
+   "when": "the BEEPS alarm in its first two stages, and its preview in the edit",
+   "character": "four short round beeps, a pure tone"
+  },
+  {
+   "name": "beeps_loud",
+   "file": "sounds/beeps_loud.snd",
+   "ms": 560,
+   "bytes": 49392,
+   "peak": 0.92,
+   "kind": "alarm, loud",
+   "when": "the BEEPS alarm from its third stage on",
+   "character": "the same four beeps a fifth higher, with an edge"
+  },
+  {
+   "name": "rise_soft",
+   "file": "sounds/rise_soft.snd",
+   "ms": 750,
+   "bytes": 66150,
+   "peak": 0.25,
+   "kind": "alarm, soft",
+   "when": "the RISE alarm in its first two stages, and its preview in the edit",
+   "character": "four marimba notes going up: C E G C"
+  },
+  {
+   "name": "rise_loud",
+   "file": "sounds/rise_loud.snd",
+   "ms": 750,
+   "bytes": 66150,
+   "peak": 0.92,
+   "kind": "alarm, loud",
+   "when": "the RISE alarm from its third stage on",
+   "character": "the same four notes with the bar's knock and its bright overtone"
+  },
+  {
+   "name": "on",
+   "file": "sounds/on.snd",
+   "ms": 160,
+   "bytes": 14112,
+   "peak": 0.36,
+   "kind": "interface",
+   "when": "an alarm is switched on (Start on its card, or leaving the edit)",
+   "character": "two quick notes going up"
+  },
+  {
+   "name": "off",
+   "file": "sounds/off.snd",
+   "ms": 160,
+   "bytes": 14112,
+   "peak": 0.36,
+   "kind": "interface",
+   "when": "an alarm is switched off (Start on its card)",
+   "character": "the same two notes going down"
+  },
+  {
+   "name": "snooze",
+   "file": "sounds/snooze.snd",
+   "ms": 250,
+   "bytes": 22050,
+   "peak": 0.36,
+   "kind": "interface",
+   "when": "the alarm is snoozed",
+   "character": "a soft low slide down, a yawn"
+  },
+  {
+   "name": "stop",
+   "file": "sounds/stop.snd",
+   "ms": 500,
+   "bytes": 44100,
+   "peak": 0.36,
+   "kind": "interface",
+   "when": "the alarm is switched off after ringing (a button held)",
+   "character": "three warm notes going up, the last one held"
+  }
+ ]
+}
