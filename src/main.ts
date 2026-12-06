@@ -432,10 +432,17 @@ function main(): void {
         digits(out, a.h, a.m, field === 0 ? "a" : "d", field === 1 ? "a" : "d", "a");
         out.push(rect("cur", field === 0 ? 0 : 26, 15, 20, 1, C.cursor, Z1));
       }
-      out.push(image("bell", on ? pic("bell_on") : pic("bell_off"), 48, 0, Z1));
-      out.push(text("ix", String(card + 1), "small", color, 57, -1, Z1));
+      const bell = on ? pic("bell_on") : pic("bell_off");
+      if (settings.clock24) {
+        out.push(image("bell", bell, 48, 0, Z1));
+        out.push(text("ix", String(card + 1), "small", color, 57, -1, Z1));
+      } else {
+        // 12-hour: the number first and the bell between, AM or PM in gray, so "1" and "PM" never read as "1PM".
+        out.push(text("ix", String(card + 1), "small", color, 48, -1, Z1));
+        out.push(image("bell", bell, 52, 0, Z1));
+        out.push(text("ap", amPm(a.h), "small", C.dim, 72, -1, { align: "top_right", ...Z1 }));
+      }
       out.push(text("nx", DAYS[a.days]!.card, "small", color, 48, 7, Z1));
-      if (!settings.clock24) out.push(text("ap", amPm(a.h), "small", color, 72, -1, { align: "top_right", ...Z1 }));
       return out;
     }
     if (mode === "edit") {

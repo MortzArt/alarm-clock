@@ -12,7 +12,7 @@ random: each pixel is computed here, so two runs give identical files.
                                    the small bell beside the time: lit, hollow (no alarm is on), and the night's
     src/images/bell_s.png, bell_soff.png
                                    the bell of the clock when it also shows the date or seconds (section 18):
-                                   5x5, lit and hollow, to stand before the next alarm in its line
+                                   5x5, lit, and solid gray before OFF, to stand before the next alarm in its line
     src/images/back_bell.png, back_zz.png, back_sun.png
                                    pictures for the back display, gray + alpha
     src/animations/alarm.anim      what moves on the front display, 72x16 at 25 fps: ring, ring_loud, snooze,
@@ -447,10 +447,11 @@ ooooo
 ooooo
 ..l..
 """,
+    # `soff` is the same bell, solid, in the dim gray: drawn hollow at five rows it read as a 4 before OFF.
     "soff": """
 ..o..
-.o.o.
-.o.o.
+.ooo.
+.ooo.
 ooooo
 ..o..
 """,
@@ -2100,7 +2101,7 @@ def main():
     assert set(classic["cr.png"].lit) == set(classic["cw.png"].lit) and classic["cr.png"].colors() == {NIGHT}
     for name in ("bell_s", "bell_soff"):
         assert (classic[f"{name}.png"].width, classic[f"{name}.png"].height) == (5, 5), name
-    assert set(classic["bell_s.png"].lit) == set(classic["bell_n.png"].lit) > set(classic["bell_soff.png"].lit)
+    assert set(classic["bell_s.png"].lit) == set(classic["bell_n.png"].lit) == set(classic["bell_soff.png"].lit)
     # The pictures of the back display: the 16 grays, fully opaque or fully clear.
     back = back_pictures()
     for name, im in back.items():
@@ -2129,7 +2130,7 @@ def main():
     picture_rows.append({"file": "src/images/bell_off.png", "size": "7x7 RGBA", "what": "the hollow bell: no alarm is on, or this alarm is off"})
     picture_rows.append({"file": "src/images/bell_n.png", "size": "5x5 RGBA", "what": "the bell of the night clock"})
     picture_rows.append({"file": "src/images/bell_s.png", "size": "5x5 RGBA", "what": "the bell before the next alarm when the clock also shows the date or seconds (the default theme's; one per theme): section 18"})
-    picture_rows.append({"file": "src/images/bell_soff.png", "size": "5x5 RGBA", "what": "the same, hollow: before OFF"})
+    picture_rows.append({"file": "src/images/bell_soff.png", "size": "5x5 RGBA", "what": "the same, solid, in the dim gray: before OFF"})
     for name, words in (("back_bell.png", "the bell, for an alarm's card, the edit and the ring"), ("back_zz.png", "the three Zs of a snooze"), ("back_sun.png", "the sun, when an alarm was switched off")):
         picture_rows.append({"file": f"src/images/{name}", "size": f"{back[name].width}x{back[name].height} gray + alpha", "what": words})
     picture_rows.append({"file": "src/appmeta/icon_front_8x8.png", "size": "8x8 RGBA", "what": "the app's icon on the front display: the bell"})

@@ -590,7 +590,7 @@ of a set differ in at least seven pixels (asserted).
 | `src/images/bell_off.png` | 7x7 RGBA | the hollow bell: no alarm is on, or this alarm is off |
 | `src/images/bell_n.png` | 5x5 RGBA | the bell of the night clock |
 | `src/images/bell_s.png` | 5x5 RGBA | the bell before the next alarm when the clock also shows the date or seconds (the default theme's; one per theme): section 18 |
-| `src/images/bell_soff.png` | 5x5 RGBA | the same, hollow: before OFF |
+| `src/images/bell_soff.png` | 5x5 RGBA | the same, solid, in the dim gray: before OFF |
 | `src/images/back_bell.png` | 33x33 gray + alpha | the bell, for an alarm's card, the edit and the ring |
 | `src/images/back_zz.png` | 36x14 gray + alpha | the three Zs of a snooze |
 | `src/images/back_sun.png` | 39x39 gray + alpha | the sun, when an alarm was switched off |
@@ -996,13 +996,14 @@ left from :10 to :19; the first never moves. In `tiny` all digits are the same w
 | Case | Picture | Where | `nx` at |
 | --- | --- | --- | --- |
 | neither the date nor seconds show: the clock as it always was | `bell_on.png`, or `bell_off.png` with `OFF`; at night `bell_n.png`, only with an alarm on | (`sx`, 0); the night's at (`sx + 1`, 1) | `sx` |
-| the date or seconds show, and the clock is 24-hour or no alarm is on | `bell_s.png` (5x5, themed), or `bell_soff.png` (5x5, hollow) with `OFF`; at night `bell_n.png` | (`sx`, the line's first row): `y` 9 with two lines, 11 with three | `sx + 7` |
+| the date or seconds show, and the clock is 24-hour or no alarm is on | `bell_s.png` (5x5, themed), or `bell_soff.png` (5x5, solid, dim gray) with `OFF`; at night `bell_n.png` | (`sx`, the line's first row): `y` 9 with two lines, 11 with three | `sx + 7` |
 | the date or seconds show, 12-hour clock, an alarm on | none | | `sx` |
 
 The third case is deliberate. `12:30P` lights 21 of the 24 columns, so no bell fits before it, and the top line
 has AM / PM and the seconds. A 5x4 bell for the `tiny` top line was drawn and dropped: at four rows it is a
 blob. The time itself says what it is: it is in the alarm's color, it ends in `A` or `P`, and `OFF` with its
-hollow bell takes its place when no alarm is on.
+gray bell takes its place when no alarm is on. (A hollow 5x5 bell read as a 4 on the bar: Dec 6 it
+was made solid.)
 
 ### Every combination
 

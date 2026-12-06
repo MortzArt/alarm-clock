@@ -2,19 +2,22 @@
 
 A minimal alarm clock for BUSY Bar. The front display is a clock; turn the wheel and you are at one of three alarms. Start switches it on or off, OK sets it. When it rings, any key snoozes it and a held button switches it off. While it snoozes, the wheel changes how long.
 
-<img src="screenshots/front-1@8x.png" width="576" alt="Five More: the clock, the next alarm beside it">
-<img src="screenshots/front-2@8x.png" width="576" alt="Five More: alarm 1's card, on, Monday to Friday">
-<img src="screenshots/front-3@8x.png" width="576" alt="Five More: the night clock, thin and red">
-<img src="screenshots/front-4@8x.png" width="576" alt="Five More: an alarm rings">
-<img src="screenshots/front-5@8x.png" width="576" alt="Five More: snoozed for 5 minutes">
-<img src="screenshots/front-6@8x.png" width="576" alt="Five More: switched off, the sun comes up">
-<img src="screenshots/front-7@8x.png" width="576" alt="Five More: the Grape theme">
-<img src="screenshots/front-8@8x.png" width="576" alt="Five More: an alarm just switched on says when it rings">
-<img src="screenshots/back-1@4x.png" width="480" alt="Five More, the back display: the three alarms">
-<img src="screenshots/back-2@4x.png" width="480" alt="Five More, the back display: an alarm's card and its keys">
-<img src="screenshots/back-3@4x.png" width="480" alt="Five More, the back display: wake up">
-<img src="screenshots/back-4@4x.png" width="480" alt="Five More, the back display: the snooze counts down">
-<img src="screenshots/back-5@4x.png" width="480" alt="Five More, the back display: good morning">
+<img src="screenshots/front-1@8x.png" width="576" alt="Five More on a BUSY Bar: the clock with seconds, the date and the next alarm">
+<img src="screenshots/front-2@8x.png" width="576" alt="Five More on a BUSY Bar: alarm 1's card">
+<img src="screenshots/front-3@8x.png" width="576" alt="Five More on a BUSY Bar: an alarm rings">
+<img src="screenshots/front-4@8x.png" width="576" alt="Five More on a BUSY Bar: snoozed, 4:56 to go">
+<img src="screenshots/front-5@8x.png" width="576" alt="Five More on a BUSY Bar: an alarm just switched on says when it rings">
+<img src="screenshots/front-6@8x.png" width="576" alt="Five More on a BUSY Bar: the night clock, red, bold digits">
+<img src="screenshots/front-7@8x.png" width="576" alt="Five More on a BUSY Bar: the night clock, red, thin digits">
+<img src="screenshots/front-8@8x.png" width="576" alt="Five More on a BUSY Bar: the Grape theme">
+<img src="screenshots/back-1@4x.png" width="480" alt="Five More on a BUSY Bar, the back display: the three alarms">
+<img src="screenshots/back-2@4x.png" width="480" alt="Five More on a BUSY Bar, the back display: alarm 1 and its keys">
+<img src="screenshots/back-3@4x.png" width="480" alt="Five More on a BUSY Bar, the back display: wake up">
+<img src="screenshots/back-4@4x.png" width="480" alt="Five More on a BUSY Bar, the back display: the snooze counts down">
+<img src="screenshots/back-5@4x.png" width="480" alt="Five More on a BUSY Bar, the back display: alarm 1, on">
+<img src="screenshots/back-6@4x.png" width="480" alt="Five More on a BUSY Bar, the back display: the three alarms">
+<img src="screenshots/back-7@4x.png" width="480" alt="Five More on a BUSY Bar, the back display: the three alarms">
+<img src="screenshots/back-8@4x.png" width="480" alt="Five More on a BUSY Bar, the back display: the three alarms">
 
 ## How to use
 

@@ -1356,7 +1356,7 @@
   {
    "file": "src/images/bell_soff.png",
    "size": "5x5 RGBA",
-   "what": "the same, hollow: before OFF"
+   "what": "the same, solid, in the dim gray: before OFF"
   },
   {
    "file": "src/images/back_bell.png",
