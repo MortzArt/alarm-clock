@@ -12,7 +12,7 @@ export const DAYS = [
 ];
 export const ONCE = 3;
 
-const DOW = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+export const DOW = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
 export const pad2 = (n: number) => (n < 10 ? `0${n}` : String(n));

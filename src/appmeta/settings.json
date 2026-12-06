@@ -1,11 +1,29 @@
 {
   "format_version": 1,
-  "version": 2,
+  "version": 3,
   "fields": {
     "clock24": {
       "type": "boolean",
       "label": "24-hour clock",
       "default": true
+    },
+    "date": {
+      "type": "boolean",
+      "label": "Show the date",
+      "description": "The weekday and the day of the month beside the time: SUN 6.",
+      "default": false
+    },
+    "seconds": {
+      "type": "boolean",
+      "label": "Show seconds",
+      "description": "Small, beside the time, by day. At night the clock stands still. The BUSY Bar draws about once a second, so a second can come late or be skipped.",
+      "default": false
+    },
+    "blink": {
+      "type": "boolean",
+      "label": "Blinking colon",
+      "description": "The colon is lit for a second and dark for a second, by day. At night it stays lit.",
+      "default": false
     },
     "snooze": {
       "type": "enum",
@@ -38,7 +56,7 @@
     "night": {
       "type": "enum",
       "label": "Dim the clock at night",
-      "description": "At night the clock is thin and red. Any key lights it up for ten seconds.",
+      "description": "At night the clock is red and nothing on it moves. Any key lights it up for ten seconds.",
       "default": "22-7",
       "options": [
         {
@@ -58,6 +76,12 @@
           "label": "Never"
         }
       ]
+    },
+    "night_bold": {
+      "type": "boolean",
+      "label": "Bold digits at night",
+      "description": "Off: thin digits, which give half the light in a dark room. On: the bold digits of the day, in the night's red.",
+      "default": false
     },
     "theme": {
       "type": "enum",

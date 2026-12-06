@@ -8,11 +8,19 @@ The name is a proposal ("five more minutes": the default snooze). The files and 
 so another name changes only `manifest.json`.
 
 Every number, name and table here comes from `tools/make_art.py` and `tools/make_sounds.py`, which check them
-(`../../.tools/venv/bin/python tools/make_art.py --spec` prints the tables of sections 14 and 17 again). The same data is
+(`../../.tools/venv/bin/python tools/make_art.py --spec` prints the tables of sections 14, 17 and 18 again). The same data is
 in `tools/clock.json` for the code. `tools/sheets/mock-front.png` and `mock-back.png` show every screen described
 here, drawn from the same element lists the code is to send; `tools/sheets/anim-<section>.png` show every frame,
-`digits.png` the digits, `themes.png` the front display in each of the five color themes (section 17). The
-colors named in sections 1 to 16 are those of the default theme, `classic`.
+`digits.png` the digits, `themes.png` the front display in each of the five color themes (section 17),
+`mock-clock.png` the clock in every combination of its settings (section 18). The colors named in sections 1 to
+16 are those of the default theme, `classic`.
+
+Section 18 came last and changes one screen, the clock: the date, seconds, a blinking colon and bold night
+digits can be switched on, and the clock stands in the middle of the display. Where sections 8 and 9 describe
+the clock's side column, section 18 is the one to follow. Three older sentences hold only while `seconds` and
+`blink` are off, as they are until someone switches them on: "nothing on a beat is drawn by JS" (section 1),
+"one timer" (section 5) and "nothing moves on a clock at rest" (section 9). With either on, the code draws the
+clock once a second from a second chain of timers, by day and in `CLOCK` only.
 
 ## 1. What the design is built around
 
@@ -249,8 +257,10 @@ goes on and its animation is drawn again.
 Setting `night`: `22:00 to 07:00` (default), `20:00 to 08:00`, `Always`, `Never`.
 
 During those hours, and when no key was pressed for `awake_ms` (10 s), `CLOCK` and the clock view of `SNOOZE`
-use the night's pictures: the digit set `n` (thin, `#D02000FF`), the 5x5 bell and the next alarm in the same
-red, and nothing else. With no alarm on, the night clock is the time alone. Any key brings the day's colors back
+use the night's pictures: the digit set `n` (thin, `#D02000FF`; with the setting `night_bold` the set `r`, the
+bold shapes in the same red), the 5x5 bell and the next alarm in the same red, and nothing else. With no alarm
+on, the night clock is the time alone (and AM or PM, and the date when its setting is on: section 18). Nothing
+moves at night: no seconds, and the colon does not blink. Any key brings the day's colors back
 for 10 s. Cards, the edit, `RING`, `DONE` and `LEAVE` are never dimmed: they only show while someone is at the
 bar, or has to wake up.
 
@@ -282,12 +292,13 @@ and everything else 1.
 | Ones of the minute | `d3` | image | `x: 37, y: 1` |
 
 All `align: top_left`. 24-hour clock: always four digits (`07:30`). 12-hour clock: 1 to 12, and an hour under ten
-has no `d0`.
+has no `d0`. In `CLOCK` alone the five pictures start at `tx` instead of 0 (section 18): the clock stands in the
+middle of the display. Every other state keeps x 0, the clock view of `SNOOZE` too.
 
 | State | Set of the hour | Set of the minute | Colon |
 | --- | --- | --- | --- |
 | `CLOCK` by day; `RING`; hold; `DONE`; `SNOOZE` clock view | `w` | `w` | `cw` |
-| `CLOCK` and `SNOOZE` clock view at night | `n` | `n` | `cn` |
+| `CLOCK` and `SNOOZE` clock view at night | `n` (setting `night_bold`: `r`) | the same | `cn` (`cr`) |
 | `CARD`, alarm on | `a` | `a` | `ca` |
 | `CARD`, alarm off | `d` | `d` | `cd` |
 | `EDIT` hour | `a` | `d` | `ca` |
@@ -296,6 +307,10 @@ has no `d0`.
 ### The side column
 
 `small` text at `y: -1` has its letters on rows 1..5, at `y: 7` on rows 9..13 (checked on the emulator).
+
+The rows of `CLOCK` in this table are the clock with neither the date nor seconds, standing at x 0 as it did
+before section 18. Section 18 has the places of every combination; with both settings off it is this table
+moved sideways to `sx`, with `ap` ending where the side column ends.
 
 | State | Id | What | Where | Color |
 | --- | --- | --- | --- | --- |
@@ -434,7 +449,7 @@ the first, second, fifth and sixth role other colors (section 17); off and the n
 | The time by day and while an alarm rings (set `w`); `ALARMS WON'T RING` | `time` | `#FFF1D6FF`, a warm white |
 | An alarm that is on: its digits (set `a`), its bell, the next alarm on the clock, the value being chosen, how long until it rings | `accent` | `#FFB000FF` |
 | Off, not being set, captions (set `d`) | `dim` | `#8C7C6CFF` |
-| The night clock (set `n`, `bell_n`) | `night` | `#D02000FF` |
+| The night clock (sets `n` and `r`, `bell_n`, its texts) | `night` | `#D02000FF` |
 | Snooze: its minutes (set `s`), `MIN`, the countdown | `snooze` | `#6EA8FFFF` |
 | The cursor | `cursor` | `#FFFFFFFF` |
 
@@ -495,16 +510,22 @@ First run: `07:00 DAILY chime`, `09:00 SAT-SUN birds`, `13:00 ONCE beeps`, all o
 | Field | Type | Label | Options / default |
 | --- | --- | --- | --- |
 | `clock24` | boolean | 24-hour clock | default `true` |
+| `date` | boolean | Show the date | default `false`. Description: "The weekday and the day of the month beside the time: SUN 6." |
+| `seconds` | boolean | Show seconds | default `false`. Description: "Small, beside the time, by day. At night the clock stands still. The BUSY Bar draws about once a second, so a second can come late or be skipped." |
+| `blink` | boolean | Blinking colon | default `false`. Description: "The colon is lit for a second and dark for a second, by day. At night it stays lit." |
 | `snooze` | enum | Snooze | `3`, `5` (default), `9`, `10`, `15` "minutes". Description: "How long a snooze lasts. While it runs, the wheel makes that one snooze longer or shorter." |
-| `night` | enum | Dim the clock at night | `22-7` "22:00 to 07:00" (default), `20-8` "20:00 to 08:00", `always` "Always", `never` "Never". Description: "At night the clock is thin and red. Any key lights it up for ten seconds." |
+| `night` | enum | Dim the clock at night | `22-7` "22:00 to 07:00" (default), `20-8` "20:00 to 08:00", `always` "Always", `never` "Never". Description: "At night the clock is red and nothing on it moves. Any key lights it up for ten seconds." |
+| `night_bold` | boolean | Bold digits at night | default `false`. Description: "Off: thin digits, which give half the light in a dark room. On: the bold digits of the day, in the night's red." |
 | `theme` | enum | Color theme | `classic` "Classic (amber)" (default), `ice` "Ice (cyan)", `mint` "Mint (green)", `rose` "Rose (pink)", `grape` "Grape (violet)". Description: "The colors of the clock by day. At night it is red in every theme." |
 | `min_step` | enum | Minutes are set in steps of | `5` "5 minutes" (default), `1` "1 minute" |
 
-The file, ready to copy, is `settings` in `clock.json`. Five settings and no more: the alarms themselves are set
-on the bar, never here. `version` is 2: `theme` came after version 1, and a bar that has the app's settings saved
-keeps them as they are, without the new field, until the version changes. With version 2 the bar sets the app's
-settings back to their defaults once (snooze, night and the rest have to be chosen again); the alarms are in
-`localStorage` and stay. Raise `version` again when a field is added later.
+The file, ready to copy, is `settings` in `clock.json`. Nine settings: five for the alarms and the look, and four
+for what the clock shows (section 18), all four off until someone wants them. The alarms themselves are set on
+the bar, never here. `version` is 3: `theme` came after version 1, and `date`, `seconds`, `blink` and
+`night_bold` after version 2. A bar that has the app's settings saved keeps them as they are, without the new
+fields, until the version changes. With a new version the bar sets the app's settings back to their defaults
+once (snooze, night, the theme and the rest have to be chosen again); the alarms are in `localStorage` and stay.
+Raise `version` again when a field is added later.
 
 Manifest: `name` "Five More", `description` "A minimal alarm clock: tap to snooze, turn the wheel for more.".
 The heap's default 128 KiB is enough: the code holds three alarms and one screen of elements.
@@ -553,6 +574,7 @@ are in section 17.
 | `d` | `#8C7C6CFF` | `dd0.png` .. `dd9.png`, `cd.png` | an alarm that is off; the field not being set |
 | `s` | `#6EA8FFFF` | `ds0.png` .. `ds9.png` | the minutes of a snooze |
 | `n` | `#D02000FF` | `dn0.png` .. `dn9.png`, `cn.png` | the time at night: thin strokes, red only |
+| `r` | `#D02000FF` | `dr0.png` .. `dr9.png`, `cr.png` | the time at night with the setting `night_bold`: the bold shapes in the night's red |
 
 Every digit fills its 9x13 cell but `1`, which stands in the same cell, so the digits never move. Any two digits
 of a set differ in at least seven pixels (asserted).
@@ -561,20 +583,23 @@ of a set differ in at least seven pixels (asserted).
 
 | File | Size | What |
 | --- | --- | --- |
-| `src/images/d<set><0-9>.png` | 9x13 RGBA | the clock's digits, 5 sets of ten (w, a, d, s, n); the sets w, a, s in the default theme's colors |
-| `src/images/c<set>.png` | 2x13 RGBA | the colon of the sets w, a, d, n |
+| `src/images/d<set><0-9>.png` | 9x13 RGBA | the clock's digits, 6 sets of ten (w, a, d, s, n, r); the sets w, a, s in the default theme's colors |
+| `src/images/c<set>.png` | 2x13 RGBA | the colon of the sets w, a, d, n, r |
 | `src/images/bell_on.png` | 7x7 RGBA | the bell beside the time: an alarm is on (the default theme's) |
-| `src/images/<theme>_d<w, a or s><0-9>.png`, `<theme>_cw.png`, `<theme>_ca.png`, `<theme>_bell_on.png` | as above | the same 33 pictures in the colors of each other theme (`ice`, `mint`, `rose`, `grape`): section 17 |
+| `src/images/<theme>_d<w, a or s><0-9>.png`, `<theme>_cw.png`, `<theme>_ca.png`, `<theme>_bell_on.png`, `<theme>_bell_s.png` | as above and below | the same 34 pictures in the colors of each other theme (`ice`, `mint`, `rose`, `grape`): section 17 |
 | `src/images/bell_off.png` | 7x7 RGBA | the hollow bell: no alarm is on, or this alarm is off |
 | `src/images/bell_n.png` | 5x5 RGBA | the bell of the night clock |
+| `src/images/bell_s.png` | 5x5 RGBA | the bell before the next alarm when the clock also shows the date or seconds (the default theme's; one per theme): section 18 |
+| `src/images/bell_soff.png` | 5x5 RGBA | the same, hollow: before OFF |
 | `src/images/back_bell.png` | 33x33 gray + alpha | the bell, for an alarm's card, the edit and the ring |
 | `src/images/back_zz.png` | 36x14 gray + alpha | the three Zs of a snooze |
 | `src/images/back_sun.png` | 39x39 gray + alpha | the sun, when an alarm was switched off |
 | `src/appmeta/icon_front_8x8.png` | 8x8 RGBA | the app's icon on the front display: the bell |
 | `src/appmeta/icon_back_11x11.png` | 11x11 gray + alpha | the app's icon on the back display: the bell in white |
 
-192 pictures in `src/images`, 23 KB together: 60 of the default theme and the back display (7 KB), and 33 for
-each of the four other themes. The icons are drawn at their own size, every lit pixel fully opaque
+209 pictures in `src/images`, 25 KB together: 73 of the default theme and the back display (9 KB), and 34 for
+each of the four other themes. Thirteen of the default theme's came with section 18 (the set `r` and its colon,
+`bell_s.png`, `bell_soff.png`), and one more per other theme (`bell_s.png`). The icons are drawn at their own size, every lit pixel fully opaque
 and bright; the back pictures use only the 16 grays and alpha 0 or 255 (asserted).
 
 ### Sounds
@@ -621,6 +646,7 @@ Every file starts and ends at zero, and the peaks are checked against the files 
 | `stop_repeats` | 4 | a hold switches the alarm off on this `repeat` after `long`: about 0.9 s |
 | `led_every_ms` | 6000 | while ringing, the LED is asked to blink again this often |
 | `audio_guard_ms` | 60 | `AudioStop` only while now < the play's start + the file's length - this |
+| `second_after_ms` | 30 | with seconds or the blinking colon on, the clock is drawn this long after every full second (section 18) |
 
 ### Widths of the texts
 
@@ -647,9 +673,16 @@ Every file starts and ends at zero, and the peaks are checked against the files 
 | `PM` | `small` | 10 |
 | `CLOSE?` | `bold` | 39 |
 | `ALARMS WON'T RING` | `small` | 72 |
+| `20:00` | `small` | 17 |
+| `OFF` | `small` | 14 |
+| `00` (seconds) | `small` and `tiny` | 7 |
+| `PM` | `tiny` | 9 |
+| `SUN`, `MON`, `TUE`, `WED`, `THU`, `FRI`, `SAT` | `small` | 14, 15, 13, 15, 13, 11, 13 |
+| `20`, `31`, `1` (the day of the month) | `small` | 7, 6, 2 |
 
 The side column is 24 px wide. The widths are from busy-lib's font maps (checked against `node_modules`). The
-cursor under a choice of days or sound takes its `width` from this table.
+cursor under a choice of days or sound takes its `width` from this table. A width here is the columns a text
+lights: one less than busy-lib's `textWidth`, which counts the dark column after the last letter too.
 
 ## 15. What to build first
 
@@ -708,9 +741,11 @@ the default theme: it rang, the wheel changed the snooze, the countdown ran.) Wh
     that the two low colors (the line between two rings, the Zs already up) are seen at all and are not as
     bright as the rest; and that the LED strip shows the theme's three colors as the display does. Every color
     is one constant in the theme's entry in `make_art.py`.
-13. **192 pictures.** The emulator's build and its catalog check take them, and the package grows by 10 KB.
-    Whether the bar installs 136 more small files as quickly as before, and has the room for them, only an
-    install on the bar says. If it does not: drop a theme (one entry in `THEMES`), not a picture.
+13. **209 pictures.** The emulator's build and its catalog check took the 192 there were before section 18, and
+    the package grew by 10 KB with the themes. Whether the bar installs 153 more small files than the first
+    version had as quickly as before, and has the room for them, only an install on the bar says. If it does
+    not: drop a theme (one entry in `THEMES`), not a picture.
+14. **Section 18** has its own list: the `tiny` font and a draw every second are new to this app.
 
 ## 17. Themes
 
@@ -788,13 +823,15 @@ large fonts have a narrow `1`). So a picture that shows a theme's color exists o
 
 | Pictures | Per theme or shared | Path |
 | --- | --- | --- |
-| The digits of the sets `w`, `a`, `s` (30), the colons `cw` and `ca`, `bell_on.png`: 33 pictures | one of each per theme | `images/<prefix><name>`: `images/dw3.png` in `classic`, `images/ice_dw3.png` in `ice` |
-| The digits of the sets `d` and `n` (20), the colons `cd` and `cn`, `bell_off.png`, `bell_n.png`: 24 pictures | shared | `images/<name>` |
+| The digits of the sets `w`, `a`, `s` (30), the colons `cw` and `ca`, `bell_on.png`, `bell_s.png`: 34 pictures | one of each per theme | `images/<prefix><name>`: `images/dw3.png` in `classic`, `images/ice_dw3.png` in `ice` |
+| The digits of the sets `d`, `n` and `r` (30), the colons `cd`, `cn` and `cr`, `bell_off.png`, `bell_n.png`, `bell_soff.png`: 36 pictures | shared | `images/<name>` |
 | `back_bell.png`, `back_zz.png`, `back_sun.png` | shared | `images/<name>` |
 | The animation | one per theme | `animations/alarm.anim` in `classic`, `animations/alarm_<theme>.anim` in the others |
 
-The four other themes add 132 pictures (16 KB) and four animations (20 KB) to `src`, and 10 KB to the package
-(449 KB to 459 KB, measured by packing the same build with and without them: the sounds are nearly all of it).
+The four other themes add 136 pictures (16 KB) and four animations (20 KB) to `src`. With the 132 there were
+before section 18 the package grew by 10 KB (449 KB to 459 KB, measured by packing the same build with and
+without them: the sounds are nearly all of it). A themed picture's name has at most 7 letters, because
+`images/grape_bell_on.png` is as long as a path may be here (24): hence `bell_s`.
 The heap should not notice: a screen has the same elements as before, and the code gains one small table of
 colors. That is reasoning, not a measurement; watch the heap's peak once after the change.
 
@@ -810,9 +847,10 @@ Nothing but which color and which file. No element id, position, section, time o
    theme's `time`, `accent`, `snooze` and `cursor`. `C.dim`, `C.night` and the grays of the back display stay
    constants. `LED.ring`, `LED.snooze` and `LED.done` come from the theme; `LED.armed` stays.
 4. **Pictures.** The path of a digit of the sets `w`, `a` and `s`, of the colons `cw` and `ca`, and of
-   `bell_on.png` gets the theme's prefix: `images/${prefix}d${set}${digit}.png` when the set is `w`, `a` or
-   `s`, `images/${prefix}c${set}.png` when it is `w` or `a`, `images/${prefix}bell_on.png`. The sets `d` and
-   `n`, `cd`, `cn`, `bell_off.png` and `bell_n.png` never get one.
+   `bell_on.png` (and `bell_s.png`, section 18) gets the theme's prefix: `images/${prefix}d${set}${digit}.png`
+   when the set is `w`, `a` or `s`, `images/${prefix}c${set}.png` when it is `w` or `a`,
+   `images/${prefix}bell_on.png`. The sets `d`, `n` and `r`, `cd`, `cn`, `cr`, `bell_off.png`, `bell_n.png` and
+   `bell_soff.png` never get one.
 5. **The animation.** `path` is the theme's `anim` wherever it is `animations/alarm.anim` now.
 
 The settings are read when the app starts, so a theme chosen while the app is open shows the next time it is
@@ -834,3 +872,321 @@ For every theme, in `check_themes` and while it draws `themes.png`:
 - A theme's pictures and frames have the shapes of the default's, pixel for pixel, and each screen shows only
   the colors of the roles it is made of.
 - The default theme's animation and pictures are the ones the clock had before there were themes.
+
+## 18. The clock: date, seconds, a blinking colon, bold night digits, and its place
+
+Four settings came after the rest, all for `CLOCK`, all off until someone switches them on. And the clock
+moved: it stood at x 0 whatever was beside it, so at night with no alarm on, the time ended at x 45 and the
+right third of the display was dark. Now the time and its side column stand in the middle together.
+
+Nothing else changes. Cards, the edit, `RING`, the hold, `DONE` and `LEAVE` are as sections 3 to 9 say, and
+the time is at x 0 in all of them, the clock view of `SNOOZE` included: the animation, the Zs and the countdown
+are drawn around a time that ends at x 45. The back display is the same too (it has had the date all along).
+`tools/sheets/mock-clock.png` shows every combination below.
+
+### The settings
+
+| Field | Label | Default | What it does |
+| --- | --- | --- | --- |
+| `date` | Show the date | off | the weekday and the day of the month in the side column: `SUN 6`. By day and at night |
+| `seconds` | Show seconds | off | the seconds in the side column, drawn once a second. By day only |
+| `blink` | Blinking colon | off | the colon is lit in even seconds and dark in odd ones. By day only |
+| `night_bold` | Bold digits at night | off | off: the night clock's digits are the set `n` (thin). On: the set `r`, the bold shapes of the day in the night's red, with the colon `cr`. In `CLOCK` and in the clock view of `SNOOZE` |
+
+The descriptions the settings page shows are in section 13 and in `clock.json`.
+
+### What is never given up
+
+- **The next alarm.** Whenever an alarm is on, its time is on the clock, as text, at every combination. It is
+  what the clock is for.
+- **AM or PM** on a 12-hour clock, as the two letters, at every combination.
+- **A night that stands still.** At night (`nightNow`: the night's hours, and no key for `awake_ms`) there are
+  no seconds and the colon stays lit, whatever the settings say. A pixel that changes every second in a dark
+  room is the first thing a tired eye finds, and a draw every second all night is some thirty thousand
+  requests for nobody. A key lights the day's clock for 10 s as before, and for those 10 s the seconds run and the colon
+  blinks. With the night set to `Always` that is the only time they show.
+- **The date does show at night**, in the night's red: it changes once a day, at midnight.
+- **Red only at night**: the date and AM / PM too.
+
+### Three lines
+
+The side column holds up to three lines. From the top:
+
+| Line | What | There when |
+| --- | --- | --- |
+| `T` | what belongs to the time: the seconds at its left end, AM or PM at its right end | seconds show (the setting is on and it is not night), or the clock is 12-hour |
+| `D` | the date: the weekday and the day of the month | the setting `date` is on |
+| `A` | the next alarm; by day with no alarm on, `OFF` | an alarm is on; by day always |
+
+| Lines there | Font and rows | `y` |
+| --- | --- | --- |
+| one or two | `small`, on the two rows every other screen uses: 1..5 and 9..13 | `T` -1. `A` 7. `D` -1, or 7 when `T` is there too |
+| three | `T` in `tiny` on rows 0..3, `D` in `small` on rows 5..9, `A` in `small` on rows 11..15 | `T` -1, `D` 3, `A` 9 |
+
+Three lines of `small` need 17 rows (three of 5 and two dark ones between) and the display has 16. So with
+three lines the top one is in the firmware's `tiny` font, whose capitals are 4 px high: a `tiny` text at `y` has
+them on rows y + 1 .. y + 4. Only the top line may be `tiny`, because of what it holds. The digits of `tiny` are
+3x4 and poor (`0` and `8` differ in one pixel): good enough for seconds, which nobody reads twice, and for
+`AM` / `PM`, which are letters; not for the date or for an alarm's time, which stay `small` at every
+combination.
+
+### Where the clock stands
+
+The side column has a width kept for it, by what it holds, so that the time does not move when a text gets
+narrower (`11:11` after `07:30`):
+
+| The side column holds | Width kept (`side`) | Why |
+| --- | --- | --- |
+| the date (with anything else) | 24 | `MON 20` and `WED 28` light 24 columns |
+| seconds, no date, 24-hour clock | 24 | the 5x5 bell, 2 dark columns and `20:00` (17) |
+| seconds, no date, 12-hour clock | 21 | `12:30P` (21); the seconds (7), 4 dark columns and `PM` (10) |
+| the next alarm or `OFF` alone, 24-hour clock | 17 | `20:00` |
+| the next alarm or `OFF`, 12-hour clock | 21 | `12:30P` |
+| `AM` / `PM` alone (12-hour clock, night, no alarm, no date) | 10 | `PM` |
+| nothing (24-hour clock, night, no alarm, no date) | 0 | the time alone |
+
+```ts
+// h: the hour now; night: nightNow(now); alarm: an alarm is on (soonest() >= 0)
+const ticking = settings.seconds && !night;                  // the seconds show
+const hasT = ticking || !settings.clock24, hasD = settings.date, hasA = alarm || !night;
+const three = hasT && hasD && hasA;
+const side = hasD ? 24 : ticking ? (settings.clock24 ? 24 : 21) : hasA ? (settings.clock24 ? 17 : 21) : hasT ? 10 : 0;
+const timeW = settings.clock24 || shownHour(h, false) >= 10 ? 46 : 35;   // a 12-hour clock has no first digit before ten
+const left = Math.floor((72 - timeW - (side ? 2 + side : 0)) / 2);      // dark columns left of everything
+const tx = left - (46 - timeW);                                          // x of the first digit's cell
+const sx = tx + 48;                                                      // x of the side column
+```
+
+- The digits and the colon are at `tx + 0`, `tx + 11`, `tx + 22`, `tx + 26`, `tx + 37`, `y: 1`: section 9's
+  places, moved by `tx`. Between the time and the side column are the same 2 dark columns as ever.
+- **`tx` can be below zero on a 12-hour clock before ten** (-4 or -6 in the table below): the cell of the first
+  digit then starts left of the display, and nothing is drawn in it, because `d0` is not sent before ten. No
+  element has an x below 0 (asserted).
+- **The time moves only when something else does**: a setting, an alarm switched on or off, night and day (and
+  the 10 s after a key at night). The one exception is a 12-hour clock at ten o'clock and at one o'clock, where
+  the first digit comes and goes and the clock shifts by 5 or 6 px to stay in the middle. Every digit changes
+  in those two minutes anyway (9:59 to 10:00, 12:59 to 1:00), so no picture moves that would otherwise have
+  stayed (asserted: one place for the time on a 24-hour clock, two on a 12-hour one, for every combination).
+- When the rest is odd the dark column more is on the right.
+
+### What each line holds
+
+Every element here is `align: top_left`, also `ap`, which section 9's cards right-align: its two letters are
+the same width whichever they are, so its x is a number.
+
+| Line | Id | What | x | Color by day | At night |
+| --- | --- | --- | --- | --- | --- |
+| `T` | `sec` | text, the seconds as two digits (`07`, `42`); the line's font | `sx` | `time` | never there |
+| `T` | `ap` | text `AM` or `PM`; the line's font | `sx + side - 10` in `small`, `sx + side - 9` in `tiny` | `dim` | `night` |
+| `D` | `dw` | text `small`: `SUN`, `MON`, `TUE`, `WED`, `THU`, `FRI`, `SAT` by `getDay()` | `sx` | `dim` | `night` |
+| `D` | `dn` | text `small`: `getDate()`, no leading zero | `sx + day_x[getDay()]`, `day_x` = 17, 17, 16, 17, 16, 14, 16 | `dim` | `night` |
+| `A` | `nx` | text `small`: the next alarm as before (`07:30`, `7:30A`, `12:30P`), or `OFF` | `sx`, or `sx + 7` after a 5x5 bell | `accent`; `OFF` `dim` | `night` |
+| `A` | `bell` | a picture: below | | | |
+
+The date is two elements because as one text `MON 20` lights 25 columns, one more than the side column has.
+`day_x` leaves 3 dark columns after the weekday, as a space would, and 2 after `MON` and `WED`, the two that
+are 15 px wide. The widest date ends exactly at `sx + 23`.
+
+The line's font is `small` with one or two lines and `tiny` with three. The seconds are one text element at a
+fixed x. In `small` a `1` is a column narrower than the other digits, so the second digit stands a column to the
+left from :10 to :19; the first never moves. In `tiny` all digits are the same width.
+
+**The bell**, in three cases:
+
+| Case | Picture | Where | `nx` at |
+| --- | --- | --- | --- |
+| neither the date nor seconds show: the clock as it always was | `bell_on.png`, or `bell_off.png` with `OFF`; at night `bell_n.png`, only with an alarm on | (`sx`, 0); the night's at (`sx + 1`, 1) | `sx` |
+| the date or seconds show, and the clock is 24-hour or no alarm is on | `bell_s.png` (5x5, themed), or `bell_soff.png` (5x5, hollow) with `OFF`; at night `bell_n.png` | (`sx`, the line's first row): `y` 9 with two lines, 11 with three | `sx + 7` |
+| the date or seconds show, 12-hour clock, an alarm on | none | | `sx` |
+
+The third case is deliberate. `12:30P` lights 21 of the 24 columns, so no bell fits before it, and the top line
+has AM / PM and the seconds. A 5x4 bell for the `tiny` top line was drawn and dropped: at four rows it is a
+blob. The time itself says what it is: it is in the alarm's color, it ends in `A` or `P`, and `OFF` with its
+hollow bell takes its place when no alarm is on.
+
+### Every combination
+
+x is counted from `sx`; `tx` and `sx = tx + 48` are from the formula above. "Before ten" is a 12-hour clock from
+1:00 to 9:59. At night the setting `seconds` changes nothing. The pictures and the fonts are named as the code
+names them.
+
+| Clock | `date` | `seconds` | Alarm | Lines | Side width | `tx` | Side column: element, picture or font, x from `sx`, y |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| day, 24-hour | off | off | on | A | 17 | 3 | `bell` bell_on 0, 0; `nx` small 0, 7 |
+| day, 24-hour | off | off | off | A | 17 | 3 | `bell` bell_off 0, 0; `nx` small 0, 7 |
+| day, 24-hour | off | on | on | T A | 24 | 0 | `sec` small 0, -1; `bell` bell_s 0, 9; `nx` small 7, 7 |
+| day, 24-hour | off | on | off | T A | 24 | 0 | `sec` small 0, -1; `bell` bell_soff 0, 9; `nx` small 7, 7 |
+| day, 24-hour | on | off | on | D A | 24 | 0 | `dw` small 0, -1; `dn` small `day_x`, -1; `bell` bell_s 0, 9; `nx` small 7, 7 |
+| day, 24-hour | on | off | off | D A | 24 | 0 | `dw` small 0, -1; `dn` small `day_x`, -1; `bell` bell_soff 0, 9; `nx` small 7, 7 |
+| day, 24-hour | on | on | on | T D A | 24 | 0 | `sec` tiny 0, -1; `dw` small 0, 3; `dn` small `day_x`, 3; `bell` bell_s 0, 11; `nx` small 7, 9 |
+| day, 24-hour | on | on | off | T D A | 24 | 0 | `sec` tiny 0, -1; `dw` small 0, 3; `dn` small `day_x`, 3; `bell` bell_soff 0, 11; `nx` small 7, 9 |
+| day, 12-hour | off | off | on | T A | 21 | 1; before ten -4 | `ap` small 11, -1; `bell` bell_on 0, 0; `nx` small 0, 7 |
+| day, 12-hour | off | off | off | T A | 21 | 1; before ten -4 | `ap` small 11, -1; `bell` bell_off 0, 0; `nx` small 0, 7 |
+| day, 12-hour | off | on | on | T A | 21 | 1; before ten -4 | `sec` small 0, -1; `ap` small 11, -1; `nx` small 0, 7 |
+| day, 12-hour | off | on | off | T A | 21 | 1; before ten -4 | `sec` small 0, -1; `ap` small 11, -1; `bell` bell_soff 0, 9; `nx` small 7, 7 |
+| day, 12-hour | on | off | on | T D A | 24 | 0; before ten -6 | `ap` tiny 15, -1; `dw` small 0, 3; `dn` small `day_x`, 3; `nx` small 0, 9 |
+| day, 12-hour | on | off | off | T D A | 24 | 0; before ten -6 | `ap` tiny 15, -1; `dw` small 0, 3; `dn` small `day_x`, 3; `bell` bell_soff 0, 11; `nx` small 7, 9 |
+| day, 12-hour | on | on | on | T D A | 24 | 0; before ten -6 | `sec` tiny 0, -1; `ap` tiny 15, -1; `dw` small 0, 3; `dn` small `day_x`, 3; `nx` small 0, 9 |
+| day, 12-hour | on | on | off | T D A | 24 | 0; before ten -6 | `sec` tiny 0, -1; `ap` tiny 15, -1; `dw` small 0, 3; `dn` small `day_x`, 3; `bell` bell_soff 0, 11; `nx` small 7, 9 |
+| night, 24-hour | off | any | on | A | 17 | 3 | `bell` bell_n 1, 1; `nx` small 0, 7 |
+| night, 24-hour | off | any | off | none | 0 | 13 | nothing |
+| night, 24-hour | on | any | on | D A | 24 | 0 | `dw` small 0, -1; `dn` small `day_x`, -1; `bell` bell_n 0, 9; `nx` small 7, 7 |
+| night, 24-hour | on | any | off | D | 24 | 0 | `dw` small 0, -1; `dn` small `day_x`, -1 |
+| night, 12-hour | off | any | on | T A | 21 | 1; before ten -4 | `ap` small 11, -1; `bell` bell_n 1, 1; `nx` small 0, 7 |
+| night, 12-hour | off | any | off | T | 10 | 7; before ten 1 | `ap` small 0, -1 |
+| night, 12-hour | on | any | on | T D A | 24 | 0; before ten -6 | `ap` tiny 15, -1; `dw` small 0, 3; `dn` small `day_x`, 3; `nx` small 0, 9 |
+| night, 12-hour | on | any | off | T D | 24 | 0; before ten -6 | `ap` small 14, -1; `dw` small 0, 7; `dn` small `day_x`, 7 |
+
+
+Worked examples with every element and its x are in `front.clock.examples` of `clock.json`, the numbers of this
+section in `front.clock`.
+
+### All of it, as code
+
+The clock's branch of `front()`, with the names `main.ts` has (`image`, `text`, `pic`, `shownHour`, `shortTime`,
+`amPm`, `pad2`, `C`). A JavaScript copy of this function (the same lines without the types, the settings
+passed in) was run against the generator's element lists for 43008 clocks (every hour, both clocks, day and
+night, every setting, eight dates, seven alarms) and gave the same elements each time. `next` is the next alarm (`alarms[soonest()]`) or `null`; `DOW` is `time.ts`'s; add `z_index: 1` as on
+the other screens.
+
+```ts
+const DAY_X = [17, 17, 16, 17, 16, 14, 16];
+
+function clockFront(out: Element[], h: number, m: number, s: number, wd: number, day: number, night: boolean, next: Alarm | null): void {
+  const { clock24 } = settings;
+  const alarm = next !== null;
+  const ticking = settings.seconds && !night;
+  const hasT = ticking || !clock24, hasD = settings.date, hasA = alarm || !night;
+  const three = hasT && hasD && hasA;
+  const side = hasD ? 24 : ticking ? (clock24 ? 24 : 21) : hasA ? (clock24 ? 17 : 21) : hasT ? 10 : 0;
+  const timeW = clock24 || shownHour(h, false) >= 10 ? 46 : 35;
+  const left = Math.floor((72 - timeW - (side ? 2 + side : 0)) / 2);
+  const tx = left - (46 - timeW), sx = tx + 48;
+  const yT = -1, yD = three ? 3 : hasT ? 7 : -1, yA = three ? 9 : 7;
+  const font = three ? "tiny" : "small";
+  const quiet = night ? C.night : C.dim;
+
+  const set = night ? (settings.nightBold ? "r" : "n") : "w";
+  const hh = shownHour(h, clock24);
+  if (clock24 || hh >= 10) out.push(image("d0", pic(`d${set}${Math.floor(hh / 10)}`), tx, 1));
+  out.push(image("d1", pic(`d${set}${hh % 10}`), tx + 11, 1));
+  out.push(image("col", pic(`c${set}`), tx + 22, 1, settings.blink && !night && s % 2 === 1 ? { opacity: 0 } : {}));
+  out.push(image("d2", pic(`d${set}${Math.floor(m / 10)}`), tx + 26, 1));
+  out.push(image("d3", pic(`d${set}${m % 10}`), tx + 37, 1));
+
+  if (ticking) out.push(text("sec", pad2(s), font, C.white, sx, yT));
+  if (!clock24) out.push(text("ap", amPm(h), font, quiet, sx + side - (three ? 9 : 10), yT));
+  if (hasD) {
+    out.push(text("dw", DOW[wd]!, "small", quiet, sx, yD));
+    out.push(text("dn", String(day), "small", quiet, sx + DAY_X[wd]!, yD));
+  }
+  if (hasA) {
+    const words = next ? shortTime(next.h, next.m, clock24) : "OFF";
+    const color = night ? C.night : alarm ? C.amber : C.dim;
+    if (!hasD && !ticking) {                 // neither date nor seconds: the bell over the next alarm
+      out.push(night ? image("bell", pic("bell_n"), sx + 1, 1) : image("bell", pic(alarm ? "bell_on" : "bell_off"), sx, 0));
+      out.push(text("nx", words, "small", color, sx, yA));
+    } else if (clock24 || !alarm) {          // a 5x5 bell before a 24-hour time or OFF
+      out.push(image("bell", pic(night ? "bell_n" : alarm ? "bell_s" : "bell_soff"), sx, yA + 2));
+      out.push(text("nx", words, "small", color, sx + 7, yA));
+    } else out.push(text("nx", words, "small", color, sx, yA));   // a 12-hour time fills its line: no bell
+  }
+}
+```
+
+### The colon, and the night's digits
+
+- **Blinking** (`blink` on, `CLOCK`, not night): in an odd second (`getSeconds() % 2 === 1`) the colon's element
+  is sent with `opacity: 0`; in an even second without `opacity`, as always. It is the same element `col` at
+  the same place both times, so each change is one changed element in one `DisplayDraw`, together with `sec`
+  when the seconds show. Leaving `col` out instead would cost a second request every other second (the screen
+  clears a missing id with its own call), and each request blocks the keys for 100 to 330 ms.
+- At night, in every other state, and with the setting off, the colon has no `opacity`.
+- **The night's digits**: the set is `r` when `night_bold` is on, else `n`; the colon `cr` or `cn`. Both are
+  shared pictures, the same in every theme (the `THEMED` test of the code does not match `dr3` or `cr`). The
+  night's bell, its texts and its red do not change with the setting. The thin clock lights 167 pixels at
+  23:48 and the bold one 272, in the same single LED color.
+
+### The second's tick
+
+- **The alarms' tick stays exactly as it is** (`setInterval(tick, tick_ms)`, section 5). It decides when an
+  alarm rings and it has rung on the real bar: nothing here re-times it.
+- **A second chain of timers draws the seconds**, and exists only when `seconds` or `blink` is on:
+
+```ts
+function everySecond(): void {                       // started once, after the settings are read
+  later("sec", 1000 - (Date.now() % 1000) + SECOND_AFTER_MS, () => {
+    if (mode === "clock") void render();
+    everySecond();
+  });
+}
+if (settings.seconds || settings.blink) everySecond();
+```
+
+- `later()` drops a fired timer's name before it calls back, so the chain can set itself again under the same
+  name; and it does not call back once the app has stopped, so the chain ends with `quit()`.
+- It fires `second_after_ms` (30) after every full second of the bar's clock, so the number it draws is the
+  second that has just begun, and the colon changes on the second. A timer that only counted 1000 ms from the
+  app's start would draw each second up to a second late.
+- It only calls `render()`. At night `front()` gives the same elements every second, the screen finds nothing
+  changed and sends nothing: the chain needs no switch for night, and none for the 10 s after a key. In any
+  state but `CLOCK` it does not even call `render()`.
+- `tick()` also renders once a second, at whatever moment it happens to run. By then the chain has drawn that
+  second, so the tick finds nothing to send. The two never draw the same thing twice.
+- **What it costs on the bar.** One `DisplayDraw` a second with one or two small elements (`sec`, `col`), and
+  at the full minute the digits with it. A draw takes 100 to 330 ms there, so each second appears that much
+  late, about the same every second. When a draw is still on its way at the next second the screen keeps only
+  the newest frame, so a second can be skipped: the setting's description says so. A key pressed in `CLOCK`
+  waits for the draw in flight, up to 330 ms. All of this is why both settings are off by default, and why
+  they stop at night and in every other state.
+- Nothing is saved, and the back display has no seconds.
+
+### What the code changes
+
+1. `src/appmeta/settings.json` is `settings` of `clock.json`: the four fields and `version` 3 (the bar resets
+   the app's saved settings to the defaults once: section 13).
+2. `readSettings` reads `date`, `seconds`, `blink` and `night_bold` (each on only when the value is `true`).
+3. `THEMED` also matches `bell_s`: `/^(d[was]\d|c[wa]|bell_on|bell_s)$/`. `bell_soff`, `dr0`..`dr9` and `cr`
+   are shared and must not match.
+4. `digits()` gets the x of the first cell (`tx` in `CLOCK`, 0 everywhere else) and whether the colon is dark.
+5. The `clock` branch of `front()` is this section: the formula, the three lines, the bell's three cases.
+   `time.ts` has the weekdays' names already (`DOW`).
+6. The night's set, in `CLOCK` and in the clock view of `SNOOZE`: `settings.nightBold ? "r" : "n"`.
+7. The chain above, started after the settings are read. `quit()` already cancels every named timer.
+
+No element id changes its type: `bell` is always a picture, `ap`, `nx`, `sec`, `dw` and `dn` always text. An id
+that is not in the next screen (the seconds when a card opens, the date when the alarm rings) is cleared by the
+screen as before.
+
+### Checked, and to check on the bar
+
+`make_art.py` draws 43092 clocks from the element lists of this section: every hour, both clocks, day and
+night, the widest and narrowest alarms, all 217 dates, seconds, both halves of the blink, both night sets. For
+each it asserts: no two elements light the same pixel and nothing leaves the display; the next alarm is there
+whenever one is on, and by day `OFF` when none is; AM or PM is there on every 12-hour clock; at night no
+seconds, a lit colon and no color but the night's red; a bell with every alarm but in the one case above;
+everything is inside its width, with the two dark columns between the time and the side column and a dark row
+between two lines; the dark columns left and right of the clock differ by at most one. It also compares the
+`tiny` glyphs it draws with the firmware's own font file.
+
+Checked on the emulator (firmware 1.5.1) on Dec 6, by drawing over its HTTP API: `tiny` text at `y: -1` is on
+rows 0..3; `small` text at `y: 3` is on rows 5..9 and at `y: 9` on rows 11..15; a picture drawn again under its
+id with `opacity: 0` goes dark, and drawn again without `opacity` it is back.
+
+What only the real bar can say:
+
+1. **`opacity: 0`.** That the colon goes fully dark and comes back there too. If it does not: leave `col` out
+   of the dark second's elements (the second request is then the price).
+2. **The `tiny` seconds.** Whether `42` in 3x4 digits at the top of the side column is read from where the bar
+   stands. It is only there with three lines (the date and seconds both on, or a 12-hour clock with the date
+   for `AM` / `PM`). If it is not readable, the lesser evil is to drop the seconds from three-line clocks, not
+   to shrink the date or the alarm.
+3. **A draw every second.** How late a second is, how often one is skipped, and whether the wheel in `CLOCK`
+   feels slow with seconds on.
+4. **The heap.** The app's peak was 96 of 128 KiB before this. Three more text elements and a frame compared
+   every second should not move it much; watch the peak once with everything on, and raise `heap_size_kib`
+   if it comes near.
+5. **The bold night.** Whether 272 red pixels are still calm in a dark room (section 16, item 3, asks the
+   same of the thin 167).
+6. **Ten o'clock on a 12-hour clock.** That the shift of the whole clock reads as the hour changing and not as
+   a jump.

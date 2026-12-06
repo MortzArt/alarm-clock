@@ -28,7 +28,7 @@ Setting an alarm is OK, turn, OK, turn, Start: the hour moves one hour a step, t
 
 A ring starts soft and gets louder for three minutes: shorter gaps, then the loud version of the tone. Nobody answers, and it snoozes itself; after the third time it gives up, and the back display says when it rang. Every mistake made half asleep ends in it ringing again: a tap on anything snoozes, and only a held Start or OK switches it off.
 
-At night (22:00 to 07:00 unless set otherwise) the clock is thin and red, and any key lights it up for ten seconds. The app never changes the bar's brightness or volume: set the bar's volume so the alarm wakes you.
+At night (22:00 to 07:00 unless set otherwise) the clock is red, thin or bold, and any key lights it up for ten seconds. The time and what is beside it always stand in the middle of the display. The app never changes the bar's brightness or volume: set the bar's volume so the alarm wakes you.
 
 **The app rings only while it is open.** Leave it open overnight: a BUSY session or holding Back closes it, and a closed app cannot ring. Alarms and a running snooze are saved as they change, so they are there when you open it again.
 
@@ -37,8 +37,12 @@ At night (22:00 to 07:00 unless set otherwise) the clock is thin and red, and an
 Change them in the BUSY Bar's local web interface.
 
 - **24-hour clock**: off shows 1 to 12 with AM and PM. Default: on.
+- **Show the date**: the weekday and the day beside the time (`SUN 6`), by day and at night. Default: off.
+- **Show seconds**: the seconds beside the time, by day only. The bar draws about once a second, so now and then a second is skipped. Default: off.
+- **Blinking colon**: the colon blinks every second, by day only. Default: off.
 - **Snooze**: how long a snooze lasts, 3, 5, 9, 10 or 15 minutes. While it runs, the wheel makes that one snooze longer or shorter. Default: 5 minutes.
 - **Dim the clock at night**: 22:00 to 07:00, 20:00 to 08:00, always or never. Default: 22:00 to 07:00.
+- **Bold digits at night**: the night clock in the day's bold digits instead of the thin ones, still red. Default: off.
 - **Minutes are set in steps of**: 5 minutes or 1 minute. Default: 5 minutes.
 - **Color theme**: Classic (amber), Ice (cyan), Mint (green), Rose (pink) or Grape (violet). The night clock stays red in every theme, the easiest colour on eyes in the dark. Default: Classic.
 

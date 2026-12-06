@@ -4,12 +4,14 @@ import manifest from "./appmeta/manifest.json";
 import { countdown, createScreen, errorText, image, rect, text, type Element } from "./screen";
 import {
   DAYS,
+  DOW,
   ONCE,
   amPm,
   dateWords,
   dayAndTime,
   isNight,
   nextDue,
+  pad2,
   shortTime,
   shownHour,
   untilShort,
@@ -45,6 +47,10 @@ const PRESS_TIMEOUT_MS = 1500;
 const STOP_REPEATS = 4;
 const LED_EVERY_MS = 6000;
 const AUDIO_GUARD_MS = 60;
+/** Section 18: the seconds are drawn this long after each full second. */
+const SECOND_AFTER_MS = 30;
+/** Section 18: where the day of the month starts after each weekday's name. */
+const DAY_X = [17, 17, 16, 17, 16, 14, 16];
 
 /** Section 6. */
 const STAGES = [
@@ -101,7 +107,7 @@ const THEMES: Record<string, { prefix: string; anim: string; time: string; accen
   grape: {prefix: "grape_", anim: "animations/alarm_grape.anim", time: "#F0E6FFFF", accent: "#B56BFFFF", snooze: "#3DE0C8FF", cursor: "#FFFFFFFF", ring: "#B56BFFFF", ledSnooze: "#3DE0C8FF", done: "#FFD86BFF"},
 };
 /** Pictures drawn in the theme's colours (the rest are shared). */
-const THEMED = /^(d[was]\d|c[wa]|bell_on)$/;
+const THEMED = /^(d[was]\d|c[wa]|bell_on|bell_s)$/;
 /** `images/<name>.png`, with the theme's prefix if the picture is themed. */
 const pic = (name: string) => `images/${THEMED.test(name) ? PREFIX : ""}${name}.png`;
 
@@ -127,7 +133,16 @@ const DEFAULT_ALARMS: Alarm[] = [
 
 // ------------------------------------------------------------------------------------------------- settings
 
-type Settings = { clock24: boolean; snooze: number; night: [number, number]; minStep: number };
+type Settings = {
+  clock24: boolean;
+  snooze: number;
+  night: [number, number];
+  minStep: number;
+  date: boolean;
+  seconds: boolean;
+  blink: boolean;
+  nightBold: boolean;
+};
 
 function readSettings(v: SettingsValues | null): Settings {
   const snooze = Number(v?.snooze ?? 5);
@@ -136,6 +151,10 @@ function readSettings(v: SettingsValues | null): Settings {
     snooze: SNOOZE_STEPS.includes(snooze) ? snooze : 5,
     night: NIGHTS[String(v?.night ?? "22-7")] ?? NIGHTS["22-7"]!,
     minStep: Number(v?.min_step) === 1 ? 1 : 5,
+    date: v?.date === true,
+    seconds: v?.seconds === true,
+    blink: v?.blink === true,
+    nightBold: v?.night_bold === true,
   };
 }
 
@@ -307,6 +326,68 @@ function main(): void {
     out.push(image("d2", pic(`d${ms}${Math.floor(m / 10)}`), 26, 1, Z1));
     out.push(image("d3", pic(`d${ms}${m % 10}`), 37, 1, Z1));
   }
+  const nightSet = () => (settings.nightBold ? "r" : "n");
+
+  /** Section 18: the clock with its side column, both in the middle of the display. */
+  function clockFront(out: Element[], d: Date, night: boolean, next: Alarm | null): void {
+    const h = d.getHours();
+    const m = d.getMinutes();
+    const sec = d.getSeconds();
+    const wd = d.getDay();
+    const { clock24 } = settings;
+    const alarm = next !== null;
+    const ticking = settings.seconds && !night;
+    const hasT = ticking || !clock24;
+    const hasD = settings.date;
+    const hasA = alarm || !night;
+    const three = hasT && hasD && hasA;
+    const side = hasD ? 24 : ticking ? (clock24 ? 24 : 21) : hasA ? (clock24 ? 17 : 21) : hasT ? 10 : 0;
+    const timeW = clock24 || shownHour(h, false) >= 10 ? 46 : 35;
+    const left = Math.floor((72 - timeW - (side ? 2 + side : 0)) / 2);
+    const tx = left - (46 - timeW);
+    const sx = tx + 48;
+    const yT = -1;
+    const yD = three ? 3 : hasT ? 7 : -1;
+    const yA = three ? 9 : 7;
+    const font = three ? "tiny" : "small";
+    const quiet = night ? C.night : C.dim;
+
+    const set = night ? nightSet() : "w";
+    const hh = shownHour(h, clock24);
+    if (clock24 || hh >= 10) out.push(image("d0", pic(`d${set}${Math.floor(hh / 10)}`), tx, 1, Z1));
+    out.push(image("d1", pic(`d${set}${hh % 10}`), tx + 11, 1, Z1));
+    const dark = settings.blink && !night && sec % 2 === 1;
+    out.push(image("col", pic(`c${set}`), tx + 22, 1, dark ? { opacity: 0, ...Z1 } : Z1));
+    out.push(image("d2", pic(`d${set}${Math.floor(m / 10)}`), tx + 26, 1, Z1));
+    out.push(image("d3", pic(`d${set}${m % 10}`), tx + 37, 1, Z1));
+
+    if (ticking) out.push(text("sec", pad2(sec), font, C.white, sx, yT, Z1));
+    if (!clock24) out.push(text("ap", amPm(h), font, quiet, sx + side - (three ? 9 : 10), yT, Z1));
+    if (hasD) {
+      out.push(text("dw", DOW[wd]!, "small", quiet, sx, yD, Z1));
+      out.push(text("dn", String(d.getDate()), "small", quiet, sx + DAY_X[wd]!, yD, Z1));
+    }
+    if (hasA) {
+      const words = next ? shortTime(next.h, next.m, clock24) : "OFF";
+      const color = night ? C.night : alarm ? C.amber : C.dim;
+      if (!hasD && !ticking) {
+        out.push(night ? image("bell", pic("bell_n"), sx + 1, 1, Z1) : image("bell", pic(alarm ? "bell_on" : "bell_off"), sx, 0, Z1));
+        out.push(text("nx", words, "small", color, sx, yA, Z1));
+      } else if (clock24 || !alarm) {
+        out.push(image("bell", pic(night ? "bell_n" : alarm ? "bell_s" : "bell_soff"), sx, yA + 2, Z1));
+        out.push(text("nx", words, "small", color, sx + 7, yA, Z1));
+      } else out.push(text("nx", words, "small", color, sx, yA, Z1));
+    }
+  }
+
+  /** Section 18: a draw just after every full second, only while seconds or the blink are on. */
+  function everySecond(): void {
+    later("sec", 1000 - (Date.now() % 1000) + SECOND_AFTER_MS, () => {
+      if (mode === "clock") void render();
+      everySecond();
+    });
+  }
+
   const anim = (section: string, loop: boolean): Element => ({
     id: `an_${section}`,
     type: "animation",
@@ -328,22 +409,8 @@ function main(): void {
     const h = d.getHours();
     const m = d.getMinutes();
     if (mode === "clock") {
-      const night = nightNow(now);
-      const set = night ? "n" : "w";
-      digits(out, h, m, set, set, set);
       const s = soonest();
-      const nx = s >= 0 ? shortTime(alarms[s]!.h, alarms[s]!.m, settings.clock24) : "";
-      if (night) {
-        if (s >= 0) {
-          out.push(image("bell", pic("bell_n"), 49, 1, Z1));
-          out.push(text("nx", nx, "small", C.night, 48, 7, Z1));
-        }
-        if (!settings.clock24) out.push(text("ap", amPm(h), "small", C.night, 72, -1, { align: "top_right", ...Z1 }));
-      } else {
-        out.push(image("bell", s >= 0 ? pic("bell_on") : pic("bell_off"), 48, 0, Z1));
-        out.push(text("nx", s >= 0 ? nx : "OFF", "small", s >= 0 ? C.amber : C.dim, 48, 7, Z1));
-        if (!settings.clock24) out.push(text("ap", amPm(h), "small", C.dim, 72, -1, { align: "top_right", ...Z1 }));
-      }
+      clockFront(out, d, nightNow(now), s >= 0 ? alarms[s]! : null);
       return out;
     }
     if (mode === "card" && armedIdx === card && within(armedAt, ARMED_MS, now) && next[card]! > 0) {
@@ -395,7 +462,7 @@ function main(): void {
         out.push(image("d1", pic(`ds${mins % 10}`), 11, 1, Z1));
         out.push(text("min", "MIN", "bold", C.blue, 23, 5, Z1));
       } else {
-        const set = nightNow(now) ? "n" : "w";
+        const set = nightNow(now) ? nightSet() : "w";
         digits(out, h, m, set, set, set);
       }
       out.push(anim("snooze", true));
@@ -987,6 +1054,7 @@ function main(): void {
       }
       void render();
       interval = setInterval(tick, TICK_MS);
+      if (settings.seconds || settings.blink) everySecond();
     });
 }
 

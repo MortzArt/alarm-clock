@@ -5,18 +5,22 @@ random: each pixel is computed here, so two runs give identical files.
 
     src/images/d<set><0-9>.png     the clock's own digits, 9x13: w (day, white), a (an alarm, amber), d (dim: an
                                    alarm that is off, the field that is not being set), s (snooze, blue) and
-                                   n (night: thin and red)
+                                   n (night: thin and red); r (night with the setting night_bold: the bold
+                                   shapes in the night's red)
     src/images/c<set>.png          the colon of each set but s, 2x13
     src/images/bell_on.png, bell_off.png, bell_n.png
                                    the small bell beside the time: lit, hollow (no alarm is on), and the night's
+    src/images/bell_s.png, bell_soff.png
+                                   the bell of the clock when it also shows the date or seconds (section 18):
+                                   5x5, lit and hollow, to stand before the next alarm in its line
     src/images/back_bell.png, back_zz.png, back_sun.png
                                    pictures for the back display, gray + alpha
     src/animations/alarm.anim      what moves on the front display, 72x16 at 25 fps: ring, ring_loud, snooze,
                                    hold, done
     src/images/<theme>_*.png, src/animations/alarm_<theme>.anim
                                    the same in the colors of each other theme (THEMES below, section 17 of
-                                   DESIGN.md): the digit sets w, a and s, the colons cw and ca, bell_on, and the
-                                   animation. The files above are the default theme's and never change.
+                                   DESIGN.md): the digit sets w, a and s, the colons cw and ca, bell_on, bell_s,
+                                   and the animation. The files above are the default theme's and never change.
     src/appmeta/icon_front_8x8.png, icon_back_11x11.png
                                    the app's icons, drawn at their own size
     tools/clock.json               the layout, the colors, the sections, the ring stages, the sounds, the
@@ -297,22 +301,26 @@ INDEX_X = SIDE_X + 9  # the alarm's number beside its bell
 AMPM_X = W  # `align: top_right`: the letters end at x 70
 MIN_X = 23  # "MIN" after the snooze's minutes
 
-SETS = {"w": WHITE, "a": AMBER, "d": DIM, "s": BLUE, "n": NIGHT}
+SETS = {"w": WHITE, "a": AMBER, "d": DIM, "s": BLUE, "n": NIGHT, "r": NIGHT}
 SET_USE = {
     "w": "the time by day, and while an alarm rings, snoozes or is switched off",
     "a": "an alarm that is on; the field being set",
     "d": "an alarm that is off; the field not being set",
     "s": "the minutes of a snooze",
     "n": "the time at night: thin strokes, red only",
+    "r": "the time at night with the setting `night_bold`: the bold shapes in the night's red",
 }
-COLON_SETS = ("w", "a", "d", "n")
-SET_ROLE = {"w": "time", "a": "accent", "d": "dim", "s": "snooze", "n": "night"}
-THEMED_SETS = ("w", "a", "s")  # these sets, their colons and bell_on.png exist once per theme; d and n once for all
+COLON_SETS = ("w", "a", "d", "n", "r")
+SET_ROLE = {"w": "time", "a": "accent", "d": "dim", "s": "snooze", "n": "night", "r": "night"}
+THEMED_SETS = ("w", "a", "s")  # these sets, their colons and the lit bells exist once per theme; d, n and r once for all
+THEMED_BELLS = ("bell_on.png", "bell_s.png")  # a themed picture's name has at most 7 letters: `images/grape_<name>.png` is 24
+# What came with section 18. The pictures the clock had before are checked by their hash without these.
+LATER_PICTURES = {f"dr{digit}.png" for digit in range(10)} | {"cr.png", "bell_s.png", "bell_soff.png"}
 
 
 def is_themed(name):
-    """Whether a front picture exists once per theme: the digits and colons of the sets w, a and s, and bell_on."""
-    return name == "bell_on.png" or (name[0] in "dc" and name[1] in THEMED_SETS)
+    """Whether a front picture exists once per theme: the digits and colons of the sets w, a and s, and the lit bells."""
+    return name in THEMED_BELLS or (name[0] in "dc" and name[1] in THEMED_SETS)
 
 
 def picture_name(name, theme=CLASSIC):
@@ -429,12 +437,30 @@ ooooooo
 ooooo
 ..o..
 """,
+    # Section 18: the clock with the date or seconds beside it. `s` and `soff` stand before the next alarm (or
+    # OFF) in its line of `small` text: five rows. (A 5x4 bell for the `tiny` top line was drawn and dropped: at
+    # four rows it is a blob, not a bell.)
+    "s": """
+..o..
+.loo.
+.loo.
+ooooo
+..l..
+""",
+    "soff": """
+..o..
+.o.o.
+.o.o.
+ooooo
+..o..
+""",
 }
+BELL_TONES = {"on": ("accent", "shine"), "off": ("dim", None), "n": ("night", None), "s": ("accent", "shine"), "soff": ("dim", None)}
 
 
 def small_bell(name, theme=CLASSIC):
-    tones = {"on": {"o": theme["accent"], "l": theme["shine"]}, "off": {"o": theme["dim"]}, "n": {"o": theme["night"]}}[name]
-    return sprite(SMALL_BELL[name], tones)
+    body, light = BELL_TONES[name]
+    return sprite(SMALL_BELL[name], {"o": theme[body], **({"l": theme[light]} if light else {})})
 
 
 def front_pictures(theme=CLASSIC):
@@ -821,6 +847,8 @@ FONT_FILE = {"small": "busy_regular_5px", "normal": "busy_regular_7px", "bold": 
 
 
 def advance(font, letter):
+    if font == "tiny":
+        return TINY_ADVANCE[letter]
     assert 32 <= ord(letter) <= 90, f"{letter!r}: the screens use capitals, digits and signs only"
     return int(ADVANCE[font][ord(letter) - 32], 36)
 
@@ -836,7 +864,8 @@ def check_metrics():
     if not maps.is_dir():
         print("font widths: node_modules is missing, the built-in table is not checked")
         return
-    for font, row in ADVANCE.items():
+
+    def lib_font(font):
         source = (maps / f"{font}.json.js").read_text()
         raw = json.JSONDecoder().raw_decode(source[source.index("{") :])[0][font]
         runs, at, table = raw["runs"], raw["firstCode"], {}
@@ -845,6 +874,14 @@ def check_metrics():
             at = first + runs[i + 1]
             for code in range(first, at + 1):
                 table[code] = runs[i + 2 : i + 5]
+        return raw, table
+
+    raw, table = lib_font("tiny")
+    for letter in TINY_SHAPES:
+        assert table.get(ord(letter), raw["fallback"]) == [TINY_ADVANCE[letter], TINY_TOP, TINY_H], f"tiny {letter!r}: busy-lib has other numbers"
+    assert raw["lineHeight"] == TINY_LINE_H
+    for font, row in ADVANCE.items():
+        raw, table = lib_font(font)
         for code in range(32, 91):
             width, top, height = table.get(code, raw["fallback"])
             assert width == int(row[code - 32], 36), f"{font} {chr(code)!r}: busy-lib says {width} px wide"
@@ -963,6 +1000,55 @@ for _font in ADVANCE:
         REAL_FONTS.append(_font)
 
 
+# The firmware's `tiny` font (capitals 4 px high) is the clock's top line when the side column holds three lines
+# (section 18). The emulator has no TTF of it, so the few glyphs the clock uses are written out here as the
+# firmware's own font file has them: check_metrics compares their widths and rows with busy-lib's map, and
+# check_tiny compares every pixel with that file when the emulator is installed.
+TINY_TOP, TINY_H, TINY_LINE_H = 1, 4, 6  # a `tiny` text at y has its capitals on rows y + 1 .. y + 4
+TINY_SHAPES = {
+    "0": ".#. #.# #.# .#.", "1": ".#. ##. .#. ###", "2": "##. ..# #.. ###", "3": "##. .## ..# ##.", "4": "..# #.# ### ..#",
+    "5": "### #.. ..# ##.", "6": ".## #.. ### ###", "7": "### ..# .#. #..", "8": ".#. ### #.# .#.", "9": ".## #.# ### ..#",
+    "A": ".#. #.# ### #.#", "P": "##. #.# ##. #..", "M": "#...# ##.## #.#.# #...#",
+}  # fmt: skip
+TINY_ADVANCE = {letter: len(rows.split()[0]) + 1 for letter, rows in TINY_SHAPES.items()}
+GLYPHS["tiny"] = {letter: {(x, TINY_TOP + y) for y, row in enumerate(rows.split()) for x, mark in enumerate(row) if mark == "#"} for letter, rows in TINY_SHAPES.items()}
+
+
+def check_tiny():
+    """Compares TINY_SHAPES with the firmware's busy_tiny.font (LVGL's binary font format) in the emulator's
+    files. Returns whether the file was there."""
+    builds = Path.home() / "Applications" / "BUSY Bar Emulator.app" / "Contents" / "Resources" / "emulator" / "packages" / "engine" / "build"
+    file = builds / "apps-assets" / "shared" / "fonts" / "busy_tiny.font"
+    if not file.is_file():
+        return False
+    data, tables, at = file.read_bytes(), {}, 0
+    while at + 8 <= len(data):
+        size, tag = struct.unpack_from("<I4s", data, at)
+        if not size:
+            break
+        tables[tag.decode()] = data[at : at + size]
+        at += size + (-size) % 4
+    head = struct.unpack_from("<IHHHhHhHhhHHBBBBBBBBB", tables["head"], 8)
+    ascent, loca_format, bits, xy_bits, wh_bits, advance_bits, packed = head[3], head[12], head[15], head[16], head[17], head[18], head[19]
+    first_code, _count, first_glyph, _entries, cmap_format = struct.unpack_from("<IHHHB", tables["cmap"], 16)
+    assert (bits, packed, loca_format, cmap_format) == (1, 0, 0, 2), "busy_tiny.font is not in the format this reads"
+    for letter, rows in TINY_SHAPES.items():
+        start = struct.unpack_from("<H", tables["loca"], 12 + 2 * (first_glyph + ord(letter) - first_code))[0] * 8
+
+        def take(count, signed=False):
+            nonlocal start
+            value = 0
+            for _ in range(count):
+                value = value << 1 | tables["glyf"][start >> 3] >> (7 - start % 8) & 1
+                start += 1
+            return value - (1 << count) if signed and value >> (count - 1) else value
+
+        step, x, y, width, height = take(advance_bits), take(xy_bits, True), take(xy_bits, True), take(wh_bits), take(wh_bits)
+        shape = " ".join("".join("#" if take(1) else "." for _ in range(width)) for _ in range(height))
+        assert (step, x, ascent - y - height, shape) == (TINY_ADVANCE[letter], 0, TINY_TOP, rows), f"tiny {letter!r}: the firmware's font has {shape}"
+    return True
+
+
 def text_pixels(font, text, x, y, align="top_left"):
     """The pixels a text element lights. `top_right` puts the end of the last glyph's advance at x, as the
     firmware does: the letters end at x - 2."""
@@ -1027,6 +1113,7 @@ TIMING = {
     "stop_repeats": 4,  # a hold switches the alarm off on this `repeat` after `long`: about 0.9 s
     "led_every_ms": 6000,  # while ringing, the LED is asked to blink again this often
     "audio_guard_ms": 60,  # AudioStop only while now < the play's start + the file's length - this
+    "second_after_ms": 30,  # with seconds or the blinking colon on, the clock is drawn this long after every full second
 }
 
 
@@ -1065,16 +1152,17 @@ def countdown(ident, x, y, color, left_s, **more):
     return {"id": ident, "type": "countdown", "timestamp": "<unix seconds>", "direction": "time_left", "show_hours": "when_non_zero", "color": rgba_hex(color) if isinstance(color, tuple) else color, "x": x, "y": y, "align": "top_left", "_left_s": left_s, **more}
 
 
-def time_digits(hour, minute, hour_set, min_set, colon_set, clock24=True, theme=CLASSIC):
-    """The time in the clock's own digits: d0..d3 and the colon. On a 12-hour clock an hour under ten has no d0."""
+def time_digits(hour, minute, hour_set, min_set, colon_set, clock24=True, theme=CLASSIC, x0=0):
+    """The time in the clock's own digits: d0..d3 and the colon. On a 12-hour clock an hour under ten has no d0.
+    `x0` is where the first digit's cell starts: 0 everywhere but on the clock (section 18)."""
     shown = hour if clock24 else hour % 12 or 12
     out = []
     if clock24 or shown >= 10:
-        out.append(image("d0", f"d{hour_set}{shown // 10}.png", CELL_X[0], DIGIT_Y, theme))
-    out.append(image("d1", f"d{hour_set}{shown % 10}.png", CELL_X[1], DIGIT_Y, theme))
-    out.append(image("col", f"c{colon_set}.png", COLON_X, DIGIT_Y, theme))
-    out.append(image("d2", f"d{min_set}{minute // 10}.png", CELL_X[2], DIGIT_Y, theme))
-    out.append(image("d3", f"d{min_set}{minute % 10}.png", CELL_X[3], DIGIT_Y, theme))
+        out.append(image("d0", f"d{hour_set}{shown // 10}.png", x0 + CELL_X[0], DIGIT_Y, theme))
+    out.append(image("d1", f"d{hour_set}{shown % 10}.png", x0 + CELL_X[1], DIGIT_Y, theme))
+    out.append(image("col", f"c{colon_set}.png", x0 + COLON_X, DIGIT_Y, theme))
+    out.append(image("d2", f"d{min_set}{minute // 10}.png", x0 + CELL_X[2], DIGIT_Y, theme))
+    out.append(image("d3", f"d{min_set}{minute % 10}.png", x0 + CELL_X[3], DIGIT_Y, theme))
     return out
 
 
@@ -1082,18 +1170,93 @@ def am_pm(hour, color, clock24):
     return [] if clock24 else [text("ap", "PM" if hour >= 12 else "AM", "small", color, AMPM_X, LINE1_Y, "top_right")]
 
 
-def front_clock(now, nxt, night=False, clock24=True, theme=CLASSIC):
-    """The clock. `nxt` is the (hour, minute) of the next alarm to ring, or None when no alarm is on."""
-    kind = "n" if night else "w"
-    out = time_digits(now[0], now[1], kind, kind, kind, clock24, theme)
-    if night:
-        if nxt:
-            out.append(image("bell", "bell_n.png", *NIGHT_BELL_XY, theme))
-            out.append(text("nx", hhmm(*nxt, clock24), "small", theme["night"], SIDE_X, LINE2_Y))
-        return out + am_pm(now[0], theme["night"], clock24)
-    out.append(image("bell", "bell_on.png" if nxt else "bell_off.png", *BELL_XY, theme))
-    out.append(text("nx", hhmm(*nxt, clock24), "small", theme["accent"], SIDE_X, LINE2_Y) if nxt else text("nx", "OFF", "small", theme["dim"], SIDE_X, LINE2_Y))
-    return out + am_pm(now[0], theme["dim"], clock24)
+# The clock (section 18). Its side column holds up to three lines, top to bottom:
+#   T  what belongs to the time: the seconds at the left end, AM or PM at the right end
+#   D  the date: the weekday and the day of the month
+#   A  the next alarm; by day with no alarm on, OFF
+# With one or two lines they are `small` text on the rows of every other screen (1..5 and 9..13). Three lines of
+# `small` need 17 rows, so with three the top one is `tiny`: rows 0..3, 5..9 and 11..15.
+WEEKDAYS = ("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT")  # by getDay()
+# The date is two text elements, the weekday and the day of the month: as one text `MON 20` is 25 px, one more
+# than the side column. Between them are 3 dark columns, as a space leaves, or 2 after MON and WED, the two
+# weekdays that are 15 px wide.
+DATE_W = 24
+
+
+def day_x(weekday):
+    """Where the day of the month starts, from the weekday's first column."""
+    width = text_width("small", WEEKDAYS[weekday])
+    return width + (3 if width + 3 + text_width("small", "20") <= DATE_W else 2)
+
+
+TIME_W = TIME_X1 + 1  # 46: four digits and the colon
+HOUR_W = CELL_X[1] - CELL_X[0]  # 11: the cell a 12-hour clock leaves out before ten o'clock
+SIDE_GAP = SIDE_X - TIME_W  # 2 dark columns between the time and the side column
+THREE_Y = {"T": -1, "D": 3, "A": 9}  # `tiny` at -1 is rows 0..3; `small` at 3 and 9 is rows 5..9 and 11..15
+AFTER_BELL = 7  # the next alarm starts this far into its line when a 5x5 bell stands before it
+SECONDS_W = 7  # two `small` or `tiny` digits
+# The width kept for the side column, by what it holds: the widest text of each kind, so that the time stands still.
+SIDE_OF = {"date": DATE_W, "seconds, 24-hour": 24, "seconds, 12-hour": 21, "alarm, 24-hour": 17, "alarm, 12-hour": 21, "AM or PM alone": 10, "nothing": 0}
+
+
+def clock_plan(hour, night=False, clock24=True, alarm=True, date=False, seconds=False):
+    """Where everything of the clock goes: the side column's lines and their y, its width, and the x of the first
+    digit's cell (`tx`) and of the side column (`sx`). `date` and `seconds` are the settings; `alarm` is whether
+    one is on. Seconds are never shown at night."""
+    ticking = seconds and not night
+    lines = [name for name, there in (("T", ticking or not clock24), ("D", date), ("A", alarm or not night)) if there]
+    if date:
+        kind = "date"
+    elif ticking:
+        kind = "seconds, 24-hour" if clock24 else "seconds, 12-hour"
+    elif "A" in lines:
+        kind = "alarm, 24-hour" if clock24 else "alarm, 12-hour"
+    else:
+        kind = "AM or PM alone" if lines else "nothing"
+    side, three = SIDE_OF[kind], len(lines) == 3
+    y = THREE_Y if three else {"T": LINE1_Y, "D": LINE2_Y if "T" in lines else LINE1_Y, "A": LINE2_Y}
+    time_w = TIME_W if clock24 or (hour % 12 or 12) >= 10 else TIME_W - HOUR_W
+    total = time_w + (SIDE_GAP + side if side else 0)
+    left = (W - total) // 2  # the dark columns left of everything; one more on the right when the rest is odd
+    tx = left - (TIME_W - time_w)
+    return {"lines": lines, "y": {name: y[name] for name in lines}, "three": three, "plain": not date and not ticking, "ticking": ticking, "kind": kind, "side": side, "time_w": time_w, "left": left, "tx": tx, "sx": tx + SIDE_X, "top_font": "tiny" if three else "small"}
+
+
+def front_clock(now, nxt, night=False, clock24=True, theme=CLASSIC, date=None, seconds=False, blink=False, bold_night=False):
+    """The clock. `now` is (hour, minute) or (hour, minute, second); `nxt` the (hour, minute) of the next alarm to
+    ring, or None when no alarm is on; `date` (weekday by getDay(), day of the month) when the setting `date` is
+    on; `seconds`, `blink` and `bold_night` are the settings."""
+    hour, minute, second = (*now, 0)[:3]
+    plan = clock_plan(hour, night, clock24, bool(nxt), date is not None, seconds)
+    tx, sx, side, y = plan["tx"], plan["sx"], plan["side"], plan["y"]
+    kind = ("r" if bold_night else "n") if night else "w"
+    out = time_digits(hour, minute, kind, kind, kind, clock24, theme, x0=tx)
+    if blink and not night and second % 2:  # the colon's dark half: the same element, not drawn
+        next(e for e in out if e["id"] == "col")["opacity"] = 0
+    quiet = theme["night"] if night else theme["dim"]
+    if "T" in y:
+        font = plan["top_font"]
+        if plan["ticking"]:
+            out.append(text("sec", f"{second:02d}", font, theme["time"], sx, y["T"]))
+        if not clock24:
+            out.append(text("ap", "PM" if hour >= 12 else "AM", font, quiet, sx + side - text_width(font, "AM"), y["T"]))
+    if "D" in y:
+        weekday, day = date
+        out.append(text("dw", WEEKDAYS[weekday], "small", quiet, sx, y["D"]))
+        out.append(text("dn", str(day), "small", quiet, sx + day_x(weekday), y["D"]))
+    if "A" in y:
+        words = hhmm(*nxt, clock24) if nxt else "OFF"
+        color = theme["night"] if night else theme["accent"] if nxt else theme["dim"]
+        row = y["A"] + CAP_TOP  # the first row of that line's letters
+        if plan["plain"]:  # neither date nor seconds: the bell over the next alarm, as the clock always was
+            out.append(image("bell", "bell_n.png", sx + 1, 1, theme) if night else image("bell", "bell_on.png" if nxt else "bell_off.png", sx, 0, theme))
+            out.append(text("nx", words, "small", color, sx, y["A"]))
+        elif clock24 or not nxt:  # a 5x5 bell before a 24-hour time or OFF
+            out.append(image("bell", "bell_n.png" if night else "bell_s.png" if nxt else "bell_soff.png", sx, row, theme))
+            out.append(text("nx", words, "small", color, sx + AFTER_BELL, y["A"]))
+        else:  # a 12-hour time fills its line (12:30P is 21 px): no bell. Its color and its A or P say what it is
+            out.append(text("nx", words, "small", color, sx, y["A"]))
+    return out
 
 
 def until(minutes):
@@ -1164,11 +1327,12 @@ def front_ring(now, loud=False, clock24=True, theme=CLASSIC):
     return time_digits(now[0], now[1], "w", "w", "w", clock24, theme) + [animation("ring_loud" if loud else "ring", True, theme)]
 
 
-def front_snooze(now, left_s, minutes=None, night=False, clock24=True, theme=CLASSIC):
-    """Snoozing. With `minutes` it is the view of the first seconds and of a turning wheel: the snooze's length."""
+def front_snooze(now, left_s, minutes=None, night=False, clock24=True, theme=CLASSIC, bold_night=False):
+    """Snoozing. With `minutes` it is the view of the first seconds and of a turning wheel: the snooze's length.
+    The time stays at x 0 here, whatever the clock does (section 18): the Zs and the countdown have the side column."""
     side = [animation("snooze", True, theme), countdown("cd", SIDE_X, LINE2_Y, theme["snooze"], left_s)]
     if minutes is None:
-        kind = "n" if night else "w"
+        kind = ("r" if bold_night else "n") if night else "w"
         return time_digits(now[0], now[1], kind, kind, kind, clock24, theme) + side
     out = [image("d1", f"ds{minutes % 10}.png", CELL_X[1], DIGIT_Y, theme), text("min", "MIN", "bold", theme["snooze"], MIN_X, VALUE_Y)]
     if minutes >= 10:
@@ -1276,6 +1440,8 @@ def element_pixels(element, pictures, frames, k):
     """{(x, y): color} of one element, as the bar would draw it."""
     kind, x, y = element["type"], element["x"], element["y"]
     if kind == "image":
+        if element.get("opacity", 100) == 0:
+            return {}
         return {(x + dx, y + dy): color for (dx, dy), color in pictures[element["path"]].lit.items()}
     if kind == "rectangle":
         color = rgb(element["fill_colors"][0][:7])
@@ -1453,8 +1619,149 @@ def mock_back(pictures, frames, sound_labels, target):
     mock_sheet(screens, target, 3, False)
 
 
+def check_clock(elements, pictures, frames, now, nxt, night, clock24, date, seconds, blink):
+    """One screen of the clock against the rules of section 18. Drawing it checks that no two elements light the
+    same pixel and that nothing leaves the display. Returns the screen."""
+    hour, _minute, second = now
+    plan = clock_plan(hour, night, clock24, bool(nxt), date is not None, seconds)
+    canvas = draw(elements, pictures, frames)
+    ids = {e["id"]: e for e in elements}
+    lead = clock24 or (hour % 12 or 12) >= 10
+    assert all(e["x"] >= 0 and e["align"] == "top_left" for e in elements), "an element starts left of the display"
+    # What is never given up: the next alarm, AM or PM, and a clock that stands still at night.
+    assert ("nx" in ids) == (bool(nxt) or not night) and (not nxt or ids["nx"]["text"] == hhmm(*nxt, clock24)), "the next alarm"
+    assert ("ap" in ids) == (not clock24) and (clock24 or ids["ap"]["text"] == ("PM" if hour >= 12 else "AM")), "AM or PM"
+    assert ("sec" in ids) == (seconds and not night) and ids["col"].get("opacity", 100) == (0 if blink and not night and second % 2 else 100)
+    assert ("dw" in ids) == ("dn" in ids) == (date is not None) and ("d0" in ids) == lead
+    # A bell with the next alarm, but on a 12-hour clock that also shows the date or seconds; by day a hollow one with OFF.
+    assert ("bell" in ids) == (not night and not nxt or bool(nxt) and (clock24 or plan["plain"])), "the bell"
+    assert not night or canvas.colors() == {NIGHT}, "the night clock is red only"
+    # Everything is inside its box, the box is in the middle, and the time and the side column do not touch.
+    tx, sx, side = plan["tx"], plan["sx"], plan["side"]
+    first, last = tx + TIME_W - plan["time_w"], sx + side - 1 if side else tx + TIME_X1
+    xs = {x for x, _ in canvas.lit}
+    assert first == plan["left"] >= 0 and first <= min(xs) and max(xs) <= last < W, f"{min(xs)}..{max(xs)} is outside {first}..{last}"
+    assert 0 <= (W - 1 - last) - first <= 1, "the clock is not in the middle"
+    assert not any(tx + TIME_W <= x < sx for x in xs) and bool(side) == bool(plan["lines"]) == any(x >= sx for x in xs)
+    for element in elements:  # the time left of the gap, everything else right of it
+        mine = {x for x, _ in element_pixels(element, pictures, frames, 0)}
+        assert not mine or (max(mine) < tx + TIME_W if element["id"] in ("d0", "d1", "col", "d2", "d3") else min(mine) >= sx), element["id"]
+    # The lines of the side column keep a dark row between them.
+    between = (4, 10) if plan["three"] else (7, 8)
+    assert not any(x >= sx and y in between for x, y in canvas.lit), "two lines of the side column touch"
+    return canvas
+
+
+def check_clocks(pictures, frames):
+    """Every combination of the clock's settings, at every hour, with the widest and the narrowest of what it
+    shows. Returns how many screens were drawn."""
+    count = 0
+    # No next alarm and no date is ever wider than the room kept for it.
+    for hour in range(24):
+        for minute in range(60):
+            assert text_width("small", hhmm(hour, minute, True)) <= SIDE_OF["alarm, 24-hour"] <= SIDE_OF["date"] - AFTER_BELL
+            assert text_width("small", hhmm(hour, minute, False)) <= SIDE_OF["alarm, 12-hour"]
+    assert AFTER_BELL + text_width("small", "OFF") <= SIDE_OF["seconds, 12-hour"] and text_width("small", "OFF") <= SIDE_OF["alarm, 24-hour"]
+    assert SECONDS_W == text_width("small", "00") == text_width("tiny", "00") and text_width("small", "AM") == text_width("small", "PM") == SIDE_OF["AM or PM alone"]
+    assert text_width("tiny", "AM") == text_width("tiny", "PM") and SECONDS_W + 2 + text_width("small", "AM") <= SIDE_OF["seconds, 12-hour"]
+    dates = [(weekday, day) for weekday in range(7) for day in range(1, 32)]
+    assert max(day_x(w) + text_width("small", str(d)) for w, d in dates) == SIDE_OF["date"]
+    assert all(day_x(w) - text_width("small", WEEKDAYS[w]) in (2, 3) for w in range(7))
+    assert max(text_width("small", f"{WEEKDAYS[w]} {d}") for w, d in dates) > SIDE_OF["date"], "the date fits as one text: one element is enough"
+    some_dates = (None, (1, 20), (3, 28), (5, 1), (0, 6))
+    for clock24 in (True, False):
+        alarms = (None, (20, 0), (11, 11), (7, 30)) if clock24 else (None, (22, 0), (12, 30), (11, 11), (7, 30))
+        for night in (False, True):
+            for seconds in (False, True):
+                for nxt in alarms:
+                    cases = [(hour, date, blink, second) for hour in range(24) for date in some_dates for blink, second in ((False, 8), (True, 11), (True, 48))]
+                    cases += [(hour, date, False, 30) for hour in (1, 10, 21) for date in dates]
+                    for hour, date, blink, second in cases:
+                        now = (hour, 41, second)
+                        for bold in (False, True) if night and date in some_dates else (False,):
+                            elements = front_clock(now, nxt, night, clock24, date=date, seconds=seconds, blink=blink, bold_night=bold)
+                            check_clock(elements, pictures, frames, now, nxt, night, clock24, date, seconds, blink)
+                            count += 1
+    # The time moves only when the settings, the alarms or night and day change, and on a 12-hour clock at ten and
+    # at one o'clock, when every digit changes anyway.
+    for clock24 in (True, False):
+        for night in (False, True):
+            for alarm in (False, True):
+                for date in (False, True):
+                    for seconds in (False, True):
+                        places = {clock_plan(hour, night, clock24, alarm, date, seconds)["tx"] + (0 if clock24 or (hour % 12 or 12) >= 10 else HOUR_W) for hour in range(24)}
+                        assert len(places) == (1 if clock24 else 2), "the time moves by itself"
+    return count
+
+
+CLOCK_NOW = {"day": (13, 24, 42), "night": (1, 24, 42)}  # 13:24 or 1:24 PM, and 01:24 or 1:24 AM
+CLOCK_DATE = (0, 6)  # SUN 6
+CLOCK_NEXT = (7, 30)
+
+
+def clock_cases():
+    """The 32 combinations of the clock's settings and states, with one screen each: (title, the settings, the
+    elements). At night the setting `seconds` changes nothing, so it is listed once."""
+    out = []
+    for night in (False, True):
+        for clock24 in (True, False):
+            for date in (False, True):
+                for seconds in (False, True):
+                    for alarm in (True, False):
+                        state = {"night": night, "clock24": clock24, "date": date, "seconds": seconds, "alarm": alarm}
+                        now = CLOCK_NOW["night" if night else "day"]
+                        elements = front_clock(now, CLOCK_NEXT if alarm else None, night, clock24, date=CLOCK_DATE if date else None, seconds=seconds)
+                        words = ", ".join(word for word, there in (("date", date), ("seconds", seconds)) if there) or "no date, no seconds"
+                        title = f"{'night' if night else 'day'}, {'24' if clock24 else '12'}-hour, {words}, alarm {'on' if alarm else 'off'}"
+                        out.append((title, state, now, elements))
+    return out
+
+
+def plan_note(plan):
+    lines = " ".join(plan["lines"]) or "none"
+    return f"lines {lines}; side {plan['side']} px; time from x {plan['tx']}; side from x {plan['sx']}"
+
+
+def mock_clock(pictures, frames, target):
+    """Every combination of the clock (section 18), and what changes with the hour, the date and the two looks of
+    the night."""
+    show = lambda elements: draw(elements, pictures, frames)
+    screens, heading = [], None
+    for title, state, now, elements in clock_cases():
+        if state["night"] and state["seconds"]:
+            continue  # the same screen as without the setting
+        group = f"# {'at night' if state['night'] else 'by day'}, {'24' if state['clock24'] else '12'}-hour clock" + (" (the setting seconds changes nothing at night)" if state["night"] else "")
+        if group != heading:
+            heading = group
+            screens.append((group, "", None))
+        plan = clock_plan(now[0], state["night"], state["clock24"], state["alarm"], state["date"], state["seconds"])
+        screens.append((title.split(", ", 2)[2], plan_note(plan), show(elements)))
+    extra = [
+        ("12-hour, ten o'clock: the first digit is back", dict(now=(22, 24, 42), nxt=(12, 30), clock24=False)),
+        ("12-hour, ten o'clock, date and seconds", dict(now=(22, 24, 42), nxt=(12, 30), clock24=False, date=(3, 28), seconds=True)),
+        ("12-hour night, ten o'clock, date, alarm", dict(now=(22, 24, 42), nxt=(12, 30), clock24=False, night=True, date=(1, 20))),
+        ("12-hour night, 12:05 am, no alarm", dict(now=(0, 5, 0), nxt=None, clock24=False, night=True)),
+        ("the widest date, 24-hour", dict(now=(13, 24, 42), nxt=(20, 0), date=(1, 20))),
+        ("the narrowest date, at night, no alarm", dict(now=(1, 24, 42), nxt=None, night=True, date=(5, 1))),
+        ("bold night (night_bold), 24-hour, alarm", dict(now=(1, 24, 42), nxt=(7, 30), night=True, bold_night=True)),
+        ("bold night, 12-hour, no alarm", dict(now=(1, 24, 42), nxt=None, night=True, clock24=False, bold_night=True)),
+        ("bold night, date, alarm", dict(now=(1, 24, 42), nxt=(7, 30), night=True, bold_night=True, date=CLOCK_DATE)),
+        ("blinking colon: an odd second", dict(now=(13, 24, 43), nxt=(7, 30), blink=True)),
+        ("blinking colon and seconds: an odd second", dict(now=(13, 24, 43), nxt=(7, 30), blink=True, seconds=True)),
+        ("blinking colon: an even second", dict(now=(13, 24, 44), nxt=(7, 30), blink=True, seconds=True)),
+    ]
+    screens.append(("# the hour, the date, the bold night, the blinking colon", "", None))
+    for title, more in extra:
+        plan = clock_plan(more["now"][0], more.get("night", False), more.get("clock24", True), bool(more["nxt"]), "date" in more, more.get("seconds", False))
+        screens.append((title, plan_note(plan), show(front_clock(**more))))
+    mock_sheet(screens, target, 8, True)
+    return {title: bitmap for title, _, bitmap in screens if bitmap}
+
+
 THEME_SCREENS = [  # title, note, the elements in a theme, the frame, the roles whose colors it may show
     ("clock", "next alarm 07:30", lambda t, s: front_clock((21, 15), (7, 30), theme=t), 0, ("time", "accent", "shine")),
+    ("clock, date and seconds", "the 5x5 bell", lambda t, s: front_clock((21, 15, 42), (7, 30), theme=t, date=CLOCK_DATE, seconds=True), 0, ("time", "accent", "shine", "dim")),
+    ("clock, 12-hour, date", "three lines, no bell", lambda t, s: front_clock((21, 15), (7, 30), clock24=False, theme=t, date=CLOCK_DATE), 0, ("time", "accent", "dim")),
     ("alarm 1, on", "its card", lambda t, s: front_card(0, EXAMPLE["alarms"][0], theme=t), 0, ("accent", "shine")),
     ("alarm 1, just switched on", "3 s, then its card again", lambda t, s: front_armed(0, 615, theme=t), 0, ("accent", "shine", "dim")),
     ("set: hour", "the minutes wait, dim", lambda t, s: front_edit(0, EXAMPLE["alarms"][0], "hour", s, theme=t), 0, ("accent", "shine", "dim", "cursor")),
@@ -1466,6 +1773,7 @@ THEME_SCREENS = [  # title, note, the elements in a theme, the frame, the roles 
 ]
 SAME_SCREENS = [  # what no theme changes
     ("clock, at night", "thin and red in every theme", lambda t, s: front_clock(EXAMPLE["night"], (7, 30), night=True, theme=t), 0, ("night",)),
+    ("clock, at night, bold", "the setting night_bold", lambda t, s: front_clock(EXAMPLE["night"], (7, 30), night=True, theme=t, bold_night=True, date=CLOCK_DATE), 0, ("night",)),
     ("alarm 3, off", "the same gray in every theme", lambda t, s: front_card(2, EXAMPLE["alarms"][2], theme=t), 0, ("dim",)),
 ]
 
@@ -1520,11 +1828,15 @@ def digits_sheet(target):
 THEME_SETTING = "theme"
 SETTINGS = {
     "format_version": 1,
-    "version": 2,  # 1 had no theme; a field the bar has not seen needs a new version (it then resets the values once)
+    "version": 3,  # 1 had no theme, 2 no date, seconds, blink and night_bold; a field the bar has not seen needs a new version (it then resets the values once)
     "fields": {
         "clock24": {"type": "boolean", "label": "24-hour clock", "default": True},
+        "date": {"type": "boolean", "label": "Show the date", "description": "The weekday and the day of the month beside the time: SUN 6.", "default": False},
+        "seconds": {"type": "boolean", "label": "Show seconds", "description": "Small, beside the time, by day. At night the clock stands still. The BUSY Bar draws about once a second, so a second can come late or be skipped.", "default": False},
+        "blink": {"type": "boolean", "label": "Blinking colon", "description": "The colon is lit for a second and dark for a second, by day. At night it stays lit.", "default": False},
         "snooze": {"type": "enum", "label": "Snooze", "description": "How long a snooze lasts. While it runs, the wheel makes that one snooze longer or shorter.", "default": str(SNOOZE_DEFAULT), "options": [{"value": str(m), "label": f"{m} minutes"} for m in SNOOZE_OPTIONS]},
-        "night": {"type": "enum", "label": "Dim the clock at night", "description": "At night the clock is thin and red. Any key lights it up for ten seconds.", "default": NIGHT_OPTIONS[0]["value"], "options": [{"value": o["value"], "label": o["label"]} for o in NIGHT_OPTIONS]},
+        "night": {"type": "enum", "label": "Dim the clock at night", "description": "At night the clock is red and nothing on it moves. Any key lights it up for ten seconds.", "default": NIGHT_OPTIONS[0]["value"], "options": [{"value": o["value"], "label": o["label"]} for o in NIGHT_OPTIONS]},
+        "night_bold": {"type": "boolean", "label": "Bold digits at night", "description": "Off: thin digits, which give half the light in a dark room. On: the bold digits of the day, in the night's red.", "default": False},
         THEME_SETTING: {"type": "enum", "label": "Color theme", "description": "The colors of the clock by day. At night it is red in every theme.", "default": DEFAULT_THEME, "options": [{"value": t["key"], "label": t["label"]} for t in THEMES]},
         "min_step": {"type": "enum", "label": "Minutes are set in steps of", "default": "5", "options": [{"value": "5", "label": "5 minutes"}, {"value": "1", "label": "1 minute"}]},
     },
@@ -1562,6 +1874,81 @@ def themes_data(anim_bytes):
     }
 
 
+def brief(element):
+    """An element as the examples of clock.json list it, in one line: id, x and y, then the picture, or the font,
+    the color and the text."""
+    what = element["path"] if element["type"] == "image" else f"{element['font']} {element['color']} {element['text']}"
+    return f"{element['id']} {element['x']},{element['y']} {what}" + (" opacity 0" if element.get("opacity") == 0 else "")
+
+
+CLOCK_EXAMPLES = [  # what clock.json works out for the code: the name, then the arguments of front_clock
+    ("day, 24-hour, alarm on: the clock as it was, in the middle", dict(now=(13, 24, 42), nxt=(7, 30))),
+    ("night, 24-hour, no alarm: the time alone", dict(now=(1, 24, 42), nxt=None, night=True)),
+    ("night, 12-hour, no alarm, before ten", dict(now=(1, 24, 42), nxt=None, night=True, clock24=False)),
+    ("night, 12-hour, no alarm, from ten on", dict(now=(22, 24, 42), nxt=None, night=True, clock24=False)),
+    ("day, 24-hour, seconds, alarm on", dict(now=(13, 24, 42), nxt=(7, 30), seconds=True)),
+    ("day, 24-hour, date, alarm off", dict(now=(13, 24, 42), nxt=None, date=CLOCK_DATE)),
+    ("day, 24-hour, date and seconds, alarm on: three lines", dict(now=(13, 24, 42), nxt=(7, 30), date=CLOCK_DATE, seconds=True)),
+    ("day, 12-hour, seconds, alarm on: no bell", dict(now=(13, 24, 42), nxt=(7, 30), clock24=False, seconds=True)),
+    ("day, 12-hour, ten o'clock, the widest date and alarm, seconds, the colon's dark second", dict(now=(22, 24, 43), nxt=(12, 30), clock24=False, date=(3, 28), seconds=True, blink=True)),
+    ("night with night_bold, 12-hour, date, alarm on: three lines", dict(now=(1, 24, 42), nxt=(7, 30), night=True, clock24=False, date=CLOCK_DATE, seconds=True, bold_night=True)),
+    ("night, 12-hour, date, no alarm: two lines", dict(now=(1, 24, 42), nxt=None, night=True, clock24=False, date=CLOCK_DATE)),
+]
+
+
+def clock_layout_data():
+    """Section 18 for the code: the numbers of the clock's layout, and worked examples to compare with."""
+    examples = []
+    for name, more in CLOCK_EXAMPLES:
+        plan = clock_plan(more["now"][0], more.get("night", False), more.get("clock24", True), bool(more["nxt"]), "date" in more, more.get("seconds", False))
+        state = {"now": list(more["now"]), "next": more["nxt"] and list(more["nxt"]), "night": more.get("night", False), "clock24": more.get("clock24", True), "weekday_day": list(more["date"]) if "date" in more else None}
+        state |= {key: more.get(key, False) for key in ("seconds", "blink", "bold_night")}
+        examples.append({"name": name, **state, "lines": plan["lines"], "side_w": plan["side"], "tx": plan["tx"], "sx": plan["sx"], "elements": [brief(e) for e in front_clock(**more)]})
+    return {
+        "settings": {"date": "date", "seconds": "seconds", "blink": "blink", "night_bold": "night_bold"},
+        "lines": {"T": "seconds at the left end, AM or PM at the right end: there when seconds show (the setting, and not night) or the clock is 12-hour", "D": "the date: there when the setting is on", "A": "the next alarm, or OFF: there when an alarm is on, and by day always"},
+        "time_w": TIME_W,
+        "hour_w": HOUR_W,
+        "gap": SIDE_GAP,
+        "side_x": SIDE_X,
+        "side_w": SIDE_OF,
+        "one_or_two_lines": {"font": "small", "top_y": LINE1_Y, "bottom_y": LINE2_Y, "bell_y": LINE2_Y + CAP_TOP, "where": "T top; A bottom; D top, or bottom when T is there"},
+        "three_lines": {"T": {"y": THREE_Y["T"], "font": "tiny"}, "D": {"y": THREE_Y["D"], "font": "small"}, "A": {"y": THREE_Y["A"], "font": "small"}, "bell_y": THREE_Y["A"] + CAP_TOP},
+        "am_pm_w": {"small": text_width("small", "AM"), "tiny": text_width("tiny", "AM")},
+        "seconds_w": SECONDS_W,
+        "after_bell": AFTER_BELL,
+        "weekdays": list(WEEKDAYS),
+        "weekday_w": [text_width("small", name) for name in WEEKDAYS],
+        "day_x": [day_x(weekday) for weekday in range(7)],
+        "bells": {"neither_date_nor_seconds": {"day_on": "bell_on", "day_off": "bell_off", "night": "bell_n", "at": "(sx, 0); the night's at (sx + 1, 1); the text at sx"}, "date_or_seconds": {"day_on": "bell_s", "day_off": "bell_soff", "night": "bell_n", "at": "(sx, bell_y), the text at sx + after_bell", "when": "24-hour clock, or no alarm on"}, "none": "12-hour clock with the date or seconds showing, an alarm on: the text at sx"},
+        "themed": list(THEMED_BELLS),
+        "night_sets": {"thin": "n", "bold": "r"},
+        "blink": {"dark": "an odd second: the colon's element with opacity 0", "lit": "an even second, at night, or the setting off: no opacity"},
+        "examples": examples,
+    }
+
+
+def clock_rows():
+    """The table of section 18: every combination, and what the side column holds, as offsets from `sx`."""
+    out = ["| Clock | `date` | `seconds` | Alarm | Lines | Side width | `tx` | Side column: element, picture or font, x from `sx`, y |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for title, state, now, elements in clock_cases():
+        if state["night"] and state["seconds"]:
+            continue
+        plan = clock_plan(now[0], state["night"], state["clock24"], state["alarm"], state["date"], state["seconds"])
+        late = clock_plan(22, state["night"], state["clock24"], state["alarm"], state["date"], state["seconds"])
+        parts = []
+        for e in elements:
+            if e["id"] in ("d0", "d1", "col", "d2", "d3"):
+                continue
+            what = e["path"].removeprefix("images/").removesuffix(".png") if e["type"] == "image" else e["font"]
+            dx = "`day_x`" if e["id"] == "dn" else str(e["x"] - plan["sx"])
+            parts.append(f"`{e['id']}` {what} {dx}, {e['y']}")
+        seconds = "any" if state["night"] else "on" if state["seconds"] else "off"
+        tx = str(plan["tx"]) if state["clock24"] else f"{late['tx']}; before ten {plan['tx']}"
+        out.append(f"| {'night' if state['night'] else 'day'}, {'24' if state['clock24'] else '12'}-hour | {'on' if state['date'] else 'off'} | {seconds} | {'on' if state['alarm'] else 'off'} | {' '.join(plan['lines']) or 'none'} | {plan['side']} | {tx} | {'; '.join(parts) or 'nothing'} |")
+    return out
+
+
 def clock_data(rows, sounds, picture_rows, anim_bytes):
     """Everything the code needs, as one JSON object. `anim`, `colors`, `led` and `front.sets` are the default
     theme's, as before there were themes; `themes` has every theme's."""
@@ -1570,13 +1957,14 @@ def clock_data(rows, sounds, picture_rows, anim_bytes):
         "fps": FPS,
         "frame_ms": FRAME_MS,
         "sections": rows,
-        "element_ids": {"animation": "an_<section>", "digits": ["d0", "d1", "d2", "d3"], "colon": "col", "cursor": "cur", "bell": "bell", "index": "ix", "am_pm": "ap", "side_line": "nx", "caption": "cap", "value": "val", "minutes_word": "min", "countdown": "cd"},
+        "element_ids": {"animation": "an_<section>", "digits": ["d0", "d1", "d2", "d3"], "colon": "col", "cursor": "cur", "bell": "bell", "index": "ix", "am_pm": "ap", "side_line": "nx", "caption": "cap", "value": "val", "minutes_word": "min", "countdown": "cd", "seconds": "sec", "weekday": "dw", "day": "dn"},
         "front": {
             "digit": {"w": DIGIT_W, "h": DIGIT_H, "y": DIGIT_Y, "cell_x": list(CELL_X), "path": "images/d<set><digit>.png"},
             "colon": {"x": COLON_X, "y": DIGIT_Y, "path": "images/c<set>.png", "sets": list(COLON_SETS)},
             "sets": {kind: {"color": rgba_hex(color), "use": SET_USE[kind]} for kind, color in SETS.items()},
             "cursor": {"y": CURSOR_Y, "h": 1, "hour": list(FIELD["hour"]), "min": list(FIELD["min"]), "color": rgba_hex(CURSOR)},
             "side": {"x": SIDE_X, "w": SIDE_W, "line1_y": LINE1_Y, "line2_y": LINE2_Y, "bell": list(BELL_XY), "night_bell": list(NIGHT_BELL_XY), "index_x": INDEX_X, "am_pm_x": AMPM_X},
+            "clock": clock_layout_data(),
             "choice": {"caption_y": CAPTION_Y, "value_y": VALUE_Y, "bell": [W - 12, 0], "index_x": W - 3},
             "armed": {"caption": ARMED_CAPTION, "caption_y": ARMED_CAPTION_Y, "value_y": VALUE_Y, "bell": [W - 12, 0], "index_x": W - 3, "examples": {str(m): until(m) for m in (1, 45, 60, 180, 332, 1440, 2280, 2880)}},
             "snooze": {"min_x": MIN_X, "min_y": VALUE_Y, "countdown": [SIDE_X, LINE2_Y]},
@@ -1620,6 +2008,7 @@ def spec_tables(rows, sounds, picture_rows, anim_bytes):
     out += ["", "### Widths of the texts\n", "| Text | Font | Columns it lights |", "| --- | --- | --- |"]
     samples = [(d["card"], "small") for d in DAYS] + [(d["value"], "bold") for d in DAYS] + [(t["label"], "bold") for t in sounds["tones"]]
     samples += [(ARMED_CAPTION, "small"), ("23H 59M", "bold"), ("23 HOURS", "bold"), ("6D 23H", "bold"), ("MIN", "bold"), ("12:30P", "small"), ("PM", "small"), (LEAVE_LINES[0], "bold"), (LEAVE_LINES[1], "small")]
+    samples += [("20:00", "small"), ("OFF", "small"), ("00", "small"), ("00", "tiny"), ("PM", "tiny")] + [(name, "small") for name in WEEKDAYS] + [("20", "small"), ("31", "small"), ("1", "small")]
     out += [f"| `{words}` | `{font}` | {text_width(font, words)} |" for words, font in samples]
     themed = [name for name in front_pictures(CLASSIC) if is_themed(name)]
     out += ["", "### Themes (section 17)\n", "| `theme` | Label in the settings | Prefix of its pictures | Its animation | Bytes | Look |", "| --- | --- | --- | --- | --- | --- |"]
@@ -1630,6 +2019,7 @@ def spec_tables(rows, sounds, picture_rows, anim_bytes):
         out.append(f"| `{role}`{' (code)' if role in CODE_ROLES else ''} | " + " | ".join(f"`{hex_of(t[role])}`" for t in THEMES) + " |" if not same else f"| `{role}` (code) | `{hex_of(CLASSIC[role])}` in every theme |" + " |" * (len(THEMES) - 1))
     for name, words in (("ring", "LED, ringing"), ("snooze", "LED, snoozed"), ("done", "LED, alarm off"), ("armed", "LED, an alarm switched on")):
         out.append(f"| {words} | " + " | ".join(f"`{t['led'][name][:7]}`" for t in THEMES) + " |")
+    out += ["", "### The clock's layouts (section 18)\n"] + clock_rows()
     out += ["", f"A theme has {len(themed)} pictures of its own and one animation; {len(front_pictures(CLASSIC)) - len(themed)} front pictures and the 3 of the back display are shared."]
     return "\n".join(out)
 
@@ -1639,6 +2029,7 @@ def main():
     written = []
     check_digits()
     check_metrics()
+    tiny_checked = check_tiny()
 
     sounds_file = HERE / "sounds.json"
     if not sounds_file.exists():
@@ -1697,11 +2088,19 @@ def main():
         bitmap.picture().save(images / name, optimize=True)
     # The default theme's pictures are, pixel for pixel, the ones the clock had before there were themes.
     digest = hashlib.sha256()
-    for name in sorted(classic):
+    for name in sorted(set(classic) - LATER_PICTURES):
         with Image.open(images / name) as im:
             im = im.convert("RGBA")
             digest.update(name.encode() + bytes(im.size) + im.tobytes())
     assert digest.hexdigest() == CLASSIC_PICTURES_SHA, "the default theme's pictures are no longer the ones they were"
+    assert LATER_PICTURES <= set(classic) and len(classic) - len(LATER_PICTURES) == 57
+    # The bold night digits are the day's shapes in the night's red; the small bells are bells of their rows.
+    for digit in range(10):
+        assert set(classic[f"dr{digit}.png"].lit) == set(classic[f"dw{digit}.png"].lit) and classic[f"dr{digit}.png"].colors() == {NIGHT}
+    assert set(classic["cr.png"].lit) == set(classic["cw.png"].lit) and classic["cr.png"].colors() == {NIGHT}
+    for name in ("bell_s", "bell_soff"):
+        assert (classic[f"{name}.png"].width, classic[f"{name}.png"].height) == (5, 5), name
+    assert set(classic["bell_s.png"].lit) == set(classic["bell_n.png"].lit) > set(classic["bell_soff.png"].lit)
     # The pictures of the back display: the 16 grays, fully opaque or fully clear.
     back = back_pictures()
     for name, im in back.items():
@@ -1726,9 +2125,11 @@ def main():
     picture_rows = [{"file": f"src/images/d<set><0-9>.png", "size": f"{DIGIT_W}x{DIGIT_H} RGBA", "what": f"the clock's digits, {len(SETS)} sets of ten ({', '.join(SETS)}); the sets {', '.join(THEMED_SETS)} in the default theme's colors"}]
     picture_rows.append({"file": "src/images/c<set>.png", "size": f"{COLON_W}x{DIGIT_H} RGBA", "what": f"the colon of the sets {', '.join(COLON_SETS)}"})
     picture_rows.append({"file": "src/images/bell_on.png", "size": "7x7 RGBA", "what": "the bell beside the time: an alarm is on (the default theme's)"})
-    picture_rows.append({"file": "src/images/<theme>_d<w, a or s><0-9>.png, <theme>_cw.png, <theme>_ca.png, <theme>_bell_on.png", "size": "as above", "what": f"the same {len(themed)} pictures in the colors of each other theme ({', '.join(t['key'] for t in THEMES[1:])}): section 17"})
+    picture_rows.append({"file": "src/images/<theme>_d<w, a or s><0-9>.png, <theme>_cw.png, <theme>_ca.png, <theme>_bell_on.png, <theme>_bell_s.png", "size": "as above and below", "what": f"the same {len(themed)} pictures in the colors of each other theme ({', '.join(t['key'] for t in THEMES[1:])}): section 17"})
     picture_rows.append({"file": "src/images/bell_off.png", "size": "7x7 RGBA", "what": "the hollow bell: no alarm is on, or this alarm is off"})
     picture_rows.append({"file": "src/images/bell_n.png", "size": "5x5 RGBA", "what": "the bell of the night clock"})
+    picture_rows.append({"file": "src/images/bell_s.png", "size": "5x5 RGBA", "what": "the bell before the next alarm when the clock also shows the date or seconds (the default theme's; one per theme): section 18"})
+    picture_rows.append({"file": "src/images/bell_soff.png", "size": "5x5 RGBA", "what": "the same, hollow: before OFF"})
     for name, words in (("back_bell.png", "the bell, for an alarm's card, the edit and the ring"), ("back_zz.png", "the three Zs of a snooze"), ("back_sun.png", "the sun, when an alarm was switched off")):
         picture_rows.append({"file": f"src/images/{name}", "size": f"{back[name].width}x{back[name].height} gray + alpha", "what": words})
     picture_rows.append({"file": "src/appmeta/icon_front_8x8.png", "size": "8x8 RGBA", "what": "the app's icon on the front display: the bell"})
@@ -1747,6 +2148,7 @@ def main():
         back_paths[f"images/{name}"] = bitmap
     shown = mock_front(front_paths, frames, sound_labels, SHEETS / "mock-front.png")
     mock_back(back_paths, frames, sound_labels, SHEETS / "mock-back.png")
+    mock_clock(front_paths, frames, SHEETS / "mock-clock.png")
     themes_sheet(front_paths, frames, sound_labels, SHEETS / "themes.png")
     digits_sheet(SHEETS / "digits.png")
     tile(icon, 16, leds=True).save(SHEETS / "icon.png")
@@ -1769,8 +2171,10 @@ def main():
                 draw(front_card(1, alarm, clock24), front_paths, frames)
                 for field in FIELDS:
                     draw(front_edit(2, alarm, field, sound_labels, clock24), front_paths, frames)
-            for night in (False, True):
-                draw(front_clock((hour, 41), (hour, 20), night, clock24), front_paths, frames)
+    clocks = check_clocks(front_paths, frames)
+    for night in (False, True):
+        for bold in (False, True):
+            draw(front_snooze((5, 33), 172, night=night, bold_night=bold), front_paths, frames, 30)
     for minutes in SNOOZE_STEPS:
         draw(front_snooze((7, 31), min(minutes * 60, SNOOZE_MAX_S), minutes=minutes), front_paths, frames, 74)
     # From an hour on the firmware's countdown writes 01:00:00, which does not fit the side column.
@@ -1796,6 +2200,9 @@ def main():
     # The night clock lights far fewer pixels than the day clock, and in one channel.
     day, night = shown["clock, by day"], shown["clock, at night"]
     assert len(night.lit) < 0.7 * len(day.lit) and night.colors() == {NIGHT} and NIGHT[1] < 0x40 and NIGHT[2] == 0
+    # With night_bold the night clock has the day's pixels, still in the one channel.
+    bold = draw(front_clock(EXAMPLE["night"], (7, 30), night=True, bold_night=True), front_paths, frames)
+    assert len(bold.lit) > len(night.lit) and bold.colors() == {NIGHT}
 
     data = clock_data(rows, sounds, picture_rows, anim_bytes)
     target = HERE / "clock.json"
@@ -1803,7 +2210,8 @@ def main():
     written.append(target)
     print(f"src/images: {len(front)} front pictures ({len(classic)} of the default theme, {len(themed)} more for each of {len(THEMES) - 1} themes), {len(back)} back pictures, {sum((images / n).stat().st_size for n in [*front, *back])} bytes; tools/clock.json: {target.stat().st_size} bytes")
     print(f"themes: {', '.join(t['key'] for t in THEMES)}; animations {sum(anim_bytes.values())} bytes")
-    print(f"lit pixels of the clock: {len(day.lit)} by day, {len(night.lit)} at night")
+    print(f"lit pixels of the clock: {len(day.lit)} by day, {len(night.lit)} at night, {len(bold.lit)} at night with night_bold")
+    print(f"the clock's layouts: {clocks} screens drawn and checked; the tiny font {'is the firmware file' if tiny_checked else 'was not compared with the firmware file (the emulator is not installed)'}")
     print(f"mock-ups: {'the firmware fonts ' + ', '.join(REAL_FONTS) if REAL_FONTS else 'stand-in letters (the emulator fonts were not found)'}")
 
     # DESIGN.md names every color of every theme, its files and the settings' labels as they are here.
@@ -1815,6 +2223,14 @@ def main():
             missing += [name for name in ("ring", "snooze", "done", "armed") if f"`{theme['led'][name][:7]}`" not in spec]
             assert not missing, f"DESIGN.md section 17 does not say, for {theme['key']}: {missing}"
         assert f"{len(front) + len(back)} pictures in `src/images`" in spec and ARMED_CAPTION in spec
+    if spec is not None and "## 18. " in spec:
+        section = spec[spec.index("## 18. ") :]
+        missing = [f"`{key}`" for key in ("date", "seconds", "blink", "night_bold") if f"`{key}`" not in section or SETTINGS["fields"][key]["label"] not in section]
+        missing += [row for row in clock_rows() if row not in section]
+        missing += [name for name in ("bell_s", "bell_soff", "second_after_ms", "day_x") if f"`{name}" not in section]
+        missing += [words for words in (f"draws {clocks} clocks", f"the bold one {len(bold.lit)}", f"lights {len(night.lit)} pixels") if words not in section]
+        assert not missing, f"DESIGN.md section 18 does not say: {missing}"
+        assert f"`version` is {SETTINGS['version']}" in spec
 
     # Nothing written names a folder of this computer.
     home = str(Path.home())

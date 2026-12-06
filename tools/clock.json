@@ -71,7 +71,10 @@
   "caption": "cap",
   "value": "val",
   "minutes_word": "min",
-  "countdown": "cd"
+  "countdown": "cd",
+  "seconds": "sec",
+  "weekday": "dw",
+  "day": "dn"
  },
  "front": {
   "digit": {
@@ -94,7 +97,8 @@
     "w",
     "a",
     "d",
-    "n"
+    "n",
+    "r"
    ]
   },
   "sets": {
@@ -117,6 +121,10 @@
    "n": {
     "color": "#D02000FF",
     "use": "the time at night: thin strokes, red only"
+   },
+   "r": {
+    "color": "#D02000FF",
+    "use": "the time at night with the setting `night_bold`: the bold shapes in the night's red"
    }
   },
   "cursor": {
@@ -147,6 +155,493 @@
    ],
    "index_x": 57,
    "am_pm_x": 72
+  },
+  "clock": {
+   "settings": {
+    "date": "date",
+    "seconds": "seconds",
+    "blink": "blink",
+    "night_bold": "night_bold"
+   },
+   "lines": {
+    "T": "seconds at the left end, AM or PM at the right end: there when seconds show (the setting, and not night) or the clock is 12-hour",
+    "D": "the date: there when the setting is on",
+    "A": "the next alarm, or OFF: there when an alarm is on, and by day always"
+   },
+   "time_w": 46,
+   "hour_w": 11,
+   "gap": 2,
+   "side_x": 48,
+   "side_w": {
+    "date": 24,
+    "seconds, 24-hour": 24,
+    "seconds, 12-hour": 21,
+    "alarm, 24-hour": 17,
+    "alarm, 12-hour": 21,
+    "AM or PM alone": 10,
+    "nothing": 0
+   },
+   "one_or_two_lines": {
+    "font": "small",
+    "top_y": -1,
+    "bottom_y": 7,
+    "bell_y": 9,
+    "where": "T top; A bottom; D top, or bottom when T is there"
+   },
+   "three_lines": {
+    "T": {
+     "y": -1,
+     "font": "tiny"
+    },
+    "D": {
+     "y": 3,
+     "font": "small"
+    },
+    "A": {
+     "y": 9,
+     "font": "small"
+    },
+    "bell_y": 11
+   },
+   "am_pm_w": {
+    "small": 10,
+    "tiny": 9
+   },
+   "seconds_w": 7,
+   "after_bell": 7,
+   "weekdays": [
+    "SUN",
+    "MON",
+    "TUE",
+    "WED",
+    "THU",
+    "FRI",
+    "SAT"
+   ],
+   "weekday_w": [
+    14,
+    15,
+    13,
+    15,
+    13,
+    11,
+    13
+   ],
+   "day_x": [
+    17,
+    17,
+    16,
+    17,
+    16,
+    14,
+    16
+   ],
+   "bells": {
+    "neither_date_nor_seconds": {
+     "day_on": "bell_on",
+     "day_off": "bell_off",
+     "night": "bell_n",
+     "at": "(sx, 0); the night's at (sx + 1, 1); the text at sx"
+    },
+    "date_or_seconds": {
+     "day_on": "bell_s",
+     "day_off": "bell_soff",
+     "night": "bell_n",
+     "at": "(sx, bell_y), the text at sx + after_bell",
+     "when": "24-hour clock, or no alarm on"
+    },
+    "none": "12-hour clock with the date or seconds showing, an alarm on: the text at sx"
+   },
+   "themed": [
+    "bell_on.png",
+    "bell_s.png"
+   ],
+   "night_sets": {
+    "thin": "n",
+    "bold": "r"
+   },
+   "blink": {
+    "dark": "an odd second: the colon's element with opacity 0",
+    "lit": "an even second, at night, or the setting off: no opacity"
+   },
+   "examples": [
+    {
+     "name": "day, 24-hour, alarm on: the clock as it was, in the middle",
+     "now": [
+      13,
+      24,
+      42
+     ],
+     "next": [
+      7,
+      30
+     ],
+     "night": false,
+     "clock24": true,
+     "weekday_day": null,
+     "seconds": false,
+     "blink": false,
+     "bold_night": false,
+     "lines": [
+      "A"
+     ],
+     "side_w": 17,
+     "tx": 3,
+     "sx": 51,
+     "elements": [
+      "d0 3,1 images/dw1.png",
+      "d1 14,1 images/dw3.png",
+      "col 25,1 images/cw.png",
+      "d2 29,1 images/dw2.png",
+      "d3 40,1 images/dw4.png",
+      "bell 51,0 images/bell_on.png",
+      "nx 51,7 small #FFB000FF 07:30"
+     ]
+    },
+    {
+     "name": "night, 24-hour, no alarm: the time alone",
+     "now": [
+      1,
+      24,
+      42
+     ],
+     "next": null,
+     "night": true,
+     "clock24": true,
+     "weekday_day": null,
+     "seconds": false,
+     "blink": false,
+     "bold_night": false,
+     "lines": [],
+     "side_w": 0,
+     "tx": 13,
+     "sx": 61,
+     "elements": [
+      "d0 13,1 images/dn0.png",
+      "d1 24,1 images/dn1.png",
+      "col 35,1 images/cn.png",
+      "d2 39,1 images/dn2.png",
+      "d3 50,1 images/dn4.png"
+     ]
+    },
+    {
+     "name": "night, 12-hour, no alarm, before ten",
+     "now": [
+      1,
+      24,
+      42
+     ],
+     "next": null,
+     "night": true,
+     "clock24": false,
+     "weekday_day": null,
+     "seconds": false,
+     "blink": false,
+     "bold_night": false,
+     "lines": [
+      "T"
+     ],
+     "side_w": 10,
+     "tx": 1,
+     "sx": 49,
+     "elements": [
+      "d1 12,1 images/dn1.png",
+      "col 23,1 images/cn.png",
+      "d2 27,1 images/dn2.png",
+      "d3 38,1 images/dn4.png",
+      "ap 49,-1 small #D02000FF AM"
+     ]
+    },
+    {
+     "name": "night, 12-hour, no alarm, from ten on",
+     "now": [
+      22,
+      24,
+      42
+     ],
+     "next": null,
+     "night": true,
+     "clock24": false,
+     "weekday_day": null,
+     "seconds": false,
+     "blink": false,
+     "bold_night": false,
+     "lines": [
+      "T"
+     ],
+     "side_w": 10,
+     "tx": 7,
+     "sx": 55,
+     "elements": [
+      "d0 7,1 images/dn1.png",
+      "d1 18,1 images/dn0.png",
+      "col 29,1 images/cn.png",
+      "d2 33,1 images/dn2.png",
+      "d3 44,1 images/dn4.png",
+      "ap 55,-1 small #D02000FF PM"
+     ]
+    },
+    {
+     "name": "day, 24-hour, seconds, alarm on",
+     "now": [
+      13,
+      24,
+      42
+     ],
+     "next": [
+      7,
+      30
+     ],
+     "night": false,
+     "clock24": true,
+     "weekday_day": null,
+     "seconds": true,
+     "blink": false,
+     "bold_night": false,
+     "lines": [
+      "T",
+      "A"
+     ],
+     "side_w": 24,
+     "tx": 0,
+     "sx": 48,
+     "elements": [
+      "d0 0,1 images/dw1.png",
+      "d1 11,1 images/dw3.png",
+      "col 22,1 images/cw.png",
+      "d2 26,1 images/dw2.png",
+      "d3 37,1 images/dw4.png",
+      "sec 48,-1 small #FFF1D6FF 42",
+      "bell 48,9 images/bell_s.png",
+      "nx 55,7 small #FFB000FF 07:30"
+     ]
+    },
+    {
+     "name": "day, 24-hour, date, alarm off",
+     "now": [
+      13,
+      24,
+      42
+     ],
+     "next": null,
+     "night": false,
+     "clock24": true,
+     "weekday_day": [
+      0,
+      6
+     ],
+     "seconds": false,
+     "blink": false,
+     "bold_night": false,
+     "lines": [
+      "D",
+      "A"
+     ],
+     "side_w": 24,
+     "tx": 0,
+     "sx": 48,
+     "elements": [
+      "d0 0,1 images/dw1.png",
+      "d1 11,1 images/dw3.png",
+      "col 22,1 images/cw.png",
+      "d2 26,1 images/dw2.png",
+      "d3 37,1 images/dw4.png",
+      "dw 48,-1 small #8C7C6CFF SUN",
+      "dn 65,-1 small #8C7C6CFF 6",
+      "bell 48,9 images/bell_soff.png",
+      "nx 55,7 small #8C7C6CFF OFF"
+     ]
+    },
+    {
+     "name": "day, 24-hour, date and seconds, alarm on: three lines",
+     "now": [
+      13,
+      24,
+      42
+     ],
+     "next": [
+      7,
+      30
+     ],
+     "night": false,
+     "clock24": true,
+     "weekday_day": [
+      0,
+      6
+     ],
+     "seconds": true,
+     "blink": false,
+     "bold_night": false,
+     "lines": [
+      "T",
+      "D",
+      "A"
+     ],
+     "side_w": 24,
+     "tx": 0,
+     "sx": 48,
+     "elements": [
+      "d0 0,1 images/dw1.png",
+      "d1 11,1 images/dw3.png",
+      "col 22,1 images/cw.png",
+      "d2 26,1 images/dw2.png",
+      "d3 37,1 images/dw4.png",
+      "sec 48,-1 tiny #FFF1D6FF 42",
+      "dw 48,3 small #8C7C6CFF SUN",
+      "dn 65,3 small #8C7C6CFF 6",
+      "bell 48,11 images/bell_s.png",
+      "nx 55,9 small #FFB000FF 07:30"
+     ]
+    },
+    {
+     "name": "day, 12-hour, seconds, alarm on: no bell",
+     "now": [
+      13,
+      24,
+      42
+     ],
+     "next": [
+      7,
+      30
+     ],
+     "night": false,
+     "clock24": false,
+     "weekday_day": null,
+     "seconds": true,
+     "blink": false,
+     "bold_night": false,
+     "lines": [
+      "T",
+      "A"
+     ],
+     "side_w": 21,
+     "tx": -4,
+     "sx": 44,
+     "elements": [
+      "d1 7,1 images/dw1.png",
+      "col 18,1 images/cw.png",
+      "d2 22,1 images/dw2.png",
+      "d3 33,1 images/dw4.png",
+      "sec 44,-1 small #FFF1D6FF 42",
+      "ap 55,-1 small #8C7C6CFF PM",
+      "nx 44,7 small #FFB000FF 7:30A"
+     ]
+    },
+    {
+     "name": "day, 12-hour, ten o'clock, the widest date and alarm, seconds, the colon's dark second",
+     "now": [
+      22,
+      24,
+      43
+     ],
+     "next": [
+      12,
+      30
+     ],
+     "night": false,
+     "clock24": false,
+     "weekday_day": [
+      3,
+      28
+     ],
+     "seconds": true,
+     "blink": true,
+     "bold_night": false,
+     "lines": [
+      "T",
+      "D",
+      "A"
+     ],
+     "side_w": 24,
+     "tx": 0,
+     "sx": 48,
+     "elements": [
+      "d0 0,1 images/dw1.png",
+      "d1 11,1 images/dw0.png",
+      "col 22,1 images/cw.png opacity 0",
+      "d2 26,1 images/dw2.png",
+      "d3 37,1 images/dw4.png",
+      "sec 48,-1 tiny #FFF1D6FF 43",
+      "ap 63,-1 tiny #8C7C6CFF PM",
+      "dw 48,3 small #8C7C6CFF WED",
+      "dn 65,3 small #8C7C6CFF 28",
+      "nx 48,9 small #FFB000FF 12:30P"
+     ]
+    },
+    {
+     "name": "night with night_bold, 12-hour, date, alarm on: three lines",
+     "now": [
+      1,
+      24,
+      42
+     ],
+     "next": [
+      7,
+      30
+     ],
+     "night": true,
+     "clock24": false,
+     "weekday_day": [
+      0,
+      6
+     ],
+     "seconds": true,
+     "blink": false,
+     "bold_night": true,
+     "lines": [
+      "T",
+      "D",
+      "A"
+     ],
+     "side_w": 24,
+     "tx": -6,
+     "sx": 42,
+     "elements": [
+      "d1 5,1 images/dr1.png",
+      "col 16,1 images/cr.png",
+      "d2 20,1 images/dr2.png",
+      "d3 31,1 images/dr4.png",
+      "ap 57,-1 tiny #D02000FF AM",
+      "dw 42,3 small #D02000FF SUN",
+      "dn 59,3 small #D02000FF 6",
+      "nx 42,9 small #D02000FF 7:30A"
+     ]
+    },
+    {
+     "name": "night, 12-hour, date, no alarm: two lines",
+     "now": [
+      1,
+      24,
+      42
+     ],
+     "next": null,
+     "night": true,
+     "clock24": false,
+     "weekday_day": [
+      0,
+      6
+     ],
+     "seconds": false,
+     "blink": false,
+     "bold_night": false,
+     "lines": [
+      "T",
+      "D"
+     ],
+     "side_w": 24,
+     "tx": -6,
+     "sx": 42,
+     "elements": [
+      "d1 5,1 images/dn1.png",
+      "col 16,1 images/cn.png",
+      "d2 20,1 images/dn2.png",
+      "d3 31,1 images/dn4.png",
+      "ap 56,-1 small #D02000FF AM",
+      "dw 42,7 small #D02000FF SUN",
+      "dn 59,7 small #D02000FF 6"
+     ]
+    }
+   ]
   },
   "choice": {
    "caption_y": -2,
@@ -310,7 +805,8 @@
    "ds9.png",
    "cw.png",
    "ca.png",
-   "bell_on.png"
+   "bell_on.png",
+   "bell_s.png"
   ],
   "shared_pictures": [
    "dd0.png",
@@ -333,10 +829,22 @@
    "dn7.png",
    "dn8.png",
    "dn9.png",
+   "dr0.png",
+   "dr1.png",
+   "dr2.png",
+   "dr3.png",
+   "dr4.png",
+   "dr5.png",
+   "dr6.png",
+   "dr7.png",
+   "dr8.png",
+   "dr9.png",
    "cd.png",
    "cn.png",
+   "cr.png",
    "bell_off.png",
-   "bell_n.png"
+   "bell_n.png",
+   "bell_soff.png"
   ],
   "list": [
    {
@@ -722,7 +1230,8 @@
   "press_timeout_ms": 1500,
   "stop_repeats": 4,
   "led_every_ms": 6000,
-  "audio_guard_ms": 60
+  "audio_guard_ms": 60,
+  "second_after_ms": 30
  },
  "tones": [
   {
@@ -812,12 +1321,12 @@
   {
    "file": "src/images/d<set><0-9>.png",
    "size": "9x13 RGBA",
-   "what": "the clock's digits, 5 sets of ten (w, a, d, s, n); the sets w, a, s in the default theme's colors"
+   "what": "the clock's digits, 6 sets of ten (w, a, d, s, n, r); the sets w, a, s in the default theme's colors"
   },
   {
    "file": "src/images/c<set>.png",
    "size": "2x13 RGBA",
-   "what": "the colon of the sets w, a, d, n"
+   "what": "the colon of the sets w, a, d, n, r"
   },
   {
    "file": "src/images/bell_on.png",
@@ -825,9 +1334,9 @@
    "what": "the bell beside the time: an alarm is on (the default theme's)"
   },
   {
-   "file": "src/images/<theme>_d<w, a or s><0-9>.png, <theme>_cw.png, <theme>_ca.png, <theme>_bell_on.png",
-   "size": "as above",
-   "what": "the same 33 pictures in the colors of each other theme (ice, mint, rose, grape): section 17"
+   "file": "src/images/<theme>_d<w, a or s><0-9>.png, <theme>_cw.png, <theme>_ca.png, <theme>_bell_on.png, <theme>_bell_s.png",
+   "size": "as above and below",
+   "what": "the same 34 pictures in the colors of each other theme (ice, mint, rose, grape): section 17"
   },
   {
    "file": "src/images/bell_off.png",
@@ -838,6 +1347,16 @@
    "file": "src/images/bell_n.png",
    "size": "5x5 RGBA",
    "what": "the bell of the night clock"
+  },
+  {
+   "file": "src/images/bell_s.png",
+   "size": "5x5 RGBA",
+   "what": "the bell before the next alarm when the clock also shows the date or seconds (the default theme's; one per theme): section 18"
+  },
+  {
+   "file": "src/images/bell_soff.png",
+   "size": "5x5 RGBA",
+   "what": "the same, hollow: before OFF"
   },
   {
    "file": "src/images/back_bell.png",
@@ -900,12 +1419,30 @@
  },
  "settings": {
   "format_version": 1,
-  "version": 2,
+  "version": 3,
   "fields": {
    "clock24": {
     "type": "boolean",
     "label": "24-hour clock",
     "default": true
+   },
+   "date": {
+    "type": "boolean",
+    "label": "Show the date",
+    "description": "The weekday and the day of the month beside the time: SUN 6.",
+    "default": false
+   },
+   "seconds": {
+    "type": "boolean",
+    "label": "Show seconds",
+    "description": "Small, beside the time, by day. At night the clock stands still. The BUSY Bar draws about once a second, so a second can come late or be skipped.",
+    "default": false
+   },
+   "blink": {
+    "type": "boolean",
+    "label": "Blinking colon",
+    "description": "The colon is lit for a second and dark for a second, by day. At night it stays lit.",
+    "default": false
    },
    "snooze": {
     "type": "enum",
@@ -938,7 +1475,7 @@
    "night": {
     "type": "enum",
     "label": "Dim the clock at night",
-    "description": "At night the clock is thin and red. Any key lights it up for ten seconds.",
+    "description": "At night the clock is red and nothing on it moves. Any key lights it up for ten seconds.",
     "default": "22-7",
     "options": [
      {
@@ -958,6 +1495,12 @@
       "label": "Never"
      }
     ]
+   },
+   "night_bold": {
+    "type": "boolean",
+    "label": "Bold digits at night",
+    "description": "Off: thin digits, which give half the light in a dark room. On: the bold digits of the day, in the night's red.",
+    "default": false
    },
    "theme": {
     "type": "enum",
